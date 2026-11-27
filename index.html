@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f8fc">
+    <meta name="theme-color" content="#f6f3eb">
     <meta name="description" content="Pass your textbooks forward with your campus community.">
     <title>Campus Shelf — College Book Exchange</title>
     <link rel="stylesheet" href="styles.css">
@@ -12,8 +12,8 @@
   <body>
     <header class="site-header">
       <a class="brand" href="#" aria-label="Campus Shelf home" data-view="browse">
-        <span class="brand-mark" aria-hidden="true">cs</span>
-        <span>campus<span class="brand-accent">shelf</span></span>
+        <span class="brand-mark" aria-hidden="true"><span>c</span><span>s</span></span>
+        <span class="brand-type">campus<span class="brand-accent">shelf</span><small>THE STUDENT BOOKSHELF</small></span>
       </a>
       <div class="identity-panel">
         <div class="role-switch" role="group" aria-label="Choose your role">
@@ -29,18 +29,27 @@
     </header>
 
     <main class="page-shell">
-      <section class="welcome-row">
-        <div>
-          <p class="eyebrow">YOUR CAMPUS BOOK EXCHANGE</p>
-          <h1>Good books find <span>new readers.</span></h1>
-          <p class="welcome-copy">Pass a textbook forward. Find your next one from a student who’s been there.</p>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR CAMPUS BOOK EXCHANGE</p>
+          <h1>A good book<br>deserves <em>another chapter.</em></h1>
+          <p class="welcome-copy">Find the books your next semester needs—or pass the ones you’ve finished to someone who needs them.</p>
+          <a class="hero-cta" href="#" data-view="browse">Explore the bookshelf <span aria-hidden="true">↗</span></a>
+          <p class="hero-footnote"><span aria-hidden="true">✳</span> Student to student. No fees, just good reads.</p>
         </div>
-        <div class="campus-note"><span class="note-icon" aria-hidden="true">✦</span><span>Made for students,<br><strong>shared on campus.</strong></span></div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-sun"></div>
+          <div class="hero-spark spark-one">✳</div>
+          <div class="hero-spark spark-two">✦</div>
+          <div class="hero-book hero-book-back"><span>READ<br>GROW<br>REPEAT</span><i></i></div>
+          <div class="hero-book hero-book-front"><span>THE<br>NEXT<br>CHAPTER</span><i></i></div>
+          <div class="hero-note"><span>GOOD BOOKS</span><strong>keep going.</strong></div>
+        </div>
       </section>
 
       <section class="stats-grid" aria-label="Campus exchange stats">
-        <article class="stat-card"><span class="stat-icon mint" aria-hidden="true">↗</span><div><strong id="sharedCount">0</strong><span>Books shared</span></div></article>
-        <article class="stat-card"><span class="stat-icon blue" aria-hidden="true">◎</span><div><strong id="requestCount">0</strong><span>Requests made</span></div></article>
+        <article class="stat-card"><span class="stat-icon mint" aria-hidden="true">↗</span><div><strong id="sharedCount">0</strong><span>Books passed on</span></div></article>
+        <article class="stat-card"><span class="stat-icon blue" aria-hidden="true">↗</span><div><strong id="requestCount">0</strong><span>Student requests</span></div></article>
         <article class="stat-card"><span class="stat-icon gold" aria-hidden="true">₹</span><div><strong id="savedAmount">₹0</strong><span>Estimated saved</span></div></article>
       </section>
 

@@ -162,7 +162,7 @@ function renderBrowse() {
   const semesters = [...new Set(available.map((book) => book.semester))].sort();
   appView.innerHTML = `
     <div class="section-heading">
-      <div><h2>Find a book</h2><p>Textbooks passed along by students on your campus.</p></div>
+      <div><h2>Find your next read</h2><p>Good course books, passed along by students who’ve already taken the class.</p></div>
       <span class="result-count" id="resultCount"></span>
     </div>
     <div class="filter-bar">
@@ -192,19 +192,28 @@ function modeLabel(book) {
   return `<span class="mode-price cost">${formatRupees(book.price)}</span>`;
 }
 
-function bookCard(book) {
+function bookCard(book, index) {
   const canRequest = state.identity.role === "junior" && normalized(state.identity.name) !== normalized(book.donorName);
   const requestButton = canRequest
     ? `<button class="button button-primary button-small" type="button" data-action="request" data-book-id="${escapeHtml(book.id)}">Request this book <span aria-hidden="true">→</span></button>`
     : `<span class="result-count">${state.identity.role === "senior" ? "Switch to junior to request" : "Add your name to request"}</span>`;
+  const coverLetters = book.title.split(/\s+/).slice(0, 3).map((part) => part[0]).join("").toUpperCase();
   return `
     <article class="book-card">
-      <div class="book-card-top"><span class="subject-chip">${escapeHtml(book.subject)}</span><span class="condition-chip">${escapeHtml(book.condition)}</span></div>
-      <h3>${escapeHtml(book.title)}</h3>
-      <p class="book-author">${escapeHtml(book.author)}</p>
-      <div class="book-meta"><span>${escapeHtml(book.department)}</span><span>${escapeHtml(book.semester)}</span></div>
-      ${book.note ? `<p class="book-note">${escapeHtml(book.note)}</p>` : ""}
-      <div class="book-card-footer"><div>${modeLabel(book)}<span class="donor-caption">Shared by ${escapeHtml(book.donorName)}</span></div>${requestButton}</div>
+      <div class="book-cover cover-${index % 5}" aria-hidden="true">
+        <span class="cover-subject">${escapeHtml(book.subject)}</span>
+        <span class="cover-letters">${escapeHtml(coverLetters)}</span>
+        <span class="cover-rule"></span>
+        <span class="cover-imprint">CAMPUS<br>EDITION</span>
+      </div>
+      <div class="book-card-content">
+        <div class="book-card-top"><span class="subject-chip">${escapeHtml(book.subject)}</span><span class="condition-chip">${escapeHtml(book.condition)}</span></div>
+        <h3>${escapeHtml(book.title)}</h3>
+        <p class="book-author">${escapeHtml(book.author)}</p>
+        <div class="book-meta"><span>${escapeHtml(book.department)}</span><span>${escapeHtml(book.semester)}</span></div>
+        ${book.note ? `<p class="book-note">${escapeHtml(book.note)}</p>` : ""}
+        <div class="book-card-footer"><div>${modeLabel(book)}<span class="donor-caption">Shared by ${escapeHtml(book.donorName)}</span></div>${requestButton}</div>
+      </div>
     </article>
   `;
 }
@@ -215,7 +224,7 @@ function renderBookResults() {
   const books = filteredBooks();
   document.getElementById("resultCount").textContent = `${books.length} ${books.length === 1 ? "book" : "books"}`;
   results.innerHTML = books.length
-    ? `<div class="book-grid">${books.map(bookCard).join("")}</div>`
+    ? `<div class="book-grid">${books.map((book, index) => bookCard(book, index)).join("")}</div>`
     : `<div class="empty-state"><div class="empty-icon" aria-hidden="true">⌕</div><h3>No books match your search</h3><p>Try another title or clear a filter to see more books.</p></div>`;
 }
 
