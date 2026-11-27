@@ -2,6 +2,7 @@
 const STORAGE_KEY = "campus-shelf-books-v1";
 const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
+const WANTED_KEY = "campus-shelf-wanted-v1";
 
 const sampleBooks = [
   { title: "Engineering Mathematics", author: "K. A. Stroud", subject: "Mathematics", department: "Engineering", semester: "Year 1 · Semester 2", condition: "Good", mode: "Low-cost", price: 180, note: "A few pencil notes, all pages intact.", donorName: "Arjun Menon", donorContact: "arjun.menon@campus.edu" },
@@ -18,8 +19,15 @@ const sampleBooks = [
   { title: "Calculus: Early Transcendentals", author: "James Stewart", subject: "Mathematics", department: "Science", semester: "Year 1 · Semester 1", condition: "Good", mode: "Low-cost", price: 220, note: "Light highlighting in two chapters.", donorName: "Tara Bose", donorContact: "tara.bose@campus.edu" },
 ];
 
+const sampleWantedPosts = [
+  { title: "Engineering Mathematics", author: "K. A. Stroud", department: "Engineering", semester: "Year 1 · Semester 2", note: "A used copy is perfect. I can collect after class.", requesterName: "Isha Nair", contact: "isha.nair@campus.edu" },
+  { title: "Introduction to Algorithms", author: "Cormen et al.", department: "Computer Science", semester: "Year 2 · Semester 4", note: "Looking for an affordable copy for this semester.", requesterName: "Aarav Kulkarni", contact: "aarav.kulkarni@campus.edu" },
+  { title: "Principles of Economics", author: "N. Gregory Mankiw", department: "Commerce", semester: "Year 1 · Semester 2", note: "Happy to borrow or buy in good condition.", requesterName: "Dev Shah", contact: "98765 11223" },
+];
+
 const state = {
   books: [],
+  wanted: [],
   identity: { role: "junior", name: "" },
   view: "browse",
   editingId: null,
@@ -49,6 +57,15 @@ function seedBooks() {
   }));
 }
 
+function seedWantedPosts() {
+  return sampleWantedPosts.map((post, index) => ({
+    ...post,
+    id: makeId(),
+    status: "Open",
+    createdAt: new Date(Date.now() - index * 3600000).toISOString(),
+  }));
+}
+
 function loadStorage() {
   try {
     const savedBooks = localStorage.getItem(STORAGE_KEY);
@@ -71,12 +88,35 @@ function loadStorage() {
   }
 }
 
+function loadWanted() {
+  try {
+    const savedWanted = localStorage.getItem(WANTED_KEY);
+    state.wanted = savedWanted ? JSON.parse(savedWanted) : seedWantedPosts();
+    if (!Array.isArray(state.wanted)) throw new Error("Saved wanted-book data is invalid.");
+    if (!savedWanted) saveWanted();
+  } catch {
+    state.wanted = seedWantedPosts();
+    saveWanted();
+    showToast("Sample wanted posts were restored because saved data could not be read.", true);
+  }
+}
+
 function saveBooks() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.books));
     return true;
   } catch {
     showToast("Could not save changes in this browser. Check available storage.", true);
+    return false;
+  }
+}
+
+function saveWanted() {
+  try {
+    localStorage.setItem(WANTED_KEY, JSON.stringify(state.wanted));
+    return true;
+  } catch {
+    showToast("Could not save wanted-book posts in this browser. Check available storage.", true);
     return false;
   }
 }
@@ -131,8 +171,8 @@ function renderStats() {
 
 function visibleViews() {
   return state.identity.role === "senior"
-    ? [["browse", "Browse books"], ["donate", "Donate a book"], ["listings", "My listings"], ["requests", "My requests"]]
-    : [["browse", "Browse books"], ["requests", "My requests"]];
+    ? [["browse", "Browse books"], ["wanted", "Wanted board"], ["donate", "Donate a book"], ["listings", "My listings"], ["requests", "My requests"]]
+    : [["browse", "Browse books"], ["wanted", "Wanted board"], ["requests", "My requests"]];
 }
 
 function renderNav() {
@@ -151,6 +191,7 @@ function render() {
   renderNav();
   renderStats();
   if (state.view === "browse") renderBrowse();
+  else if (state.view === "wanted") renderWantedBoard();
   else if (state.view === "donate") renderDonateForm();
   else if (state.view === "listings") renderListings();
   else renderRequests();
@@ -184,6 +225,68 @@ function filteredBooks() {
     .filter((book) => !state.filters.semester || book.semester === state.filters.semester)
     .filter((book) => !state.filters.condition || book.condition === state.filters.condition)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function renderWantedBoard() {
+  const posts = [...state.wanted].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const openCount = posts.filter((post) => post.status === "Open").length;
+  const form = state.identity.role === "junior" ? `
+    <form class="form-panel" id="wantedForm" novalidate>
+      <div class="form-grid">
+        <label class="field-label wide">Book you need<input name="title" maxlength="120" required placeholder="e.g. Data Structures Using C"></label>
+        <label class="field-label">Author <span class="field-help">Optional</span><input name="author" maxlength="100" placeholder="Author name"></label>
+        <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"].map((item) => `<option value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">Year / semester<select name="semester" required><option value="">Choose year / semester</option>${Array.from({ length: 8 }, (_, index) => `Year ${Math.floor(index / 2) + 1} · Semester ${index + 1}`).map((item) => `<option value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">Your name<input name="requesterName" maxlength="60" required value="${escapeHtml(state.identity.name)}" placeholder="Name students will see"></label>
+        <label class="field-label">Your contact<input name="contact" maxlength="120" required placeholder="Email or phone"></label>
+        <label class="field-label wide">A note for students<textarea name="note" maxlength="200" rows="2" placeholder="Condition, edition, or when you need it…"></textarea></label>
+      </div>
+      <p class="form-error" id="wantedFormError" role="alert"></p>
+      <div class="form-actions"><button class="button button-primary" type="submit">Post wanted book <span aria-hidden="true">→</span></button></div>
+    </form>` : `
+    <div class="helper-banner"><strong>Looking for something?</strong> Switch to “I’m a junior” to post a wanted book.</div>`;
+  appView.innerHTML = `
+    <div class="section-heading">
+      <div><h2>Wanted board</h2><p>See what students need and connect them with a book from your shelf.</p></div>
+      <span class="result-count">${openCount} open request${openCount === 1 ? "" : "s"}</span>
+    </div>
+    <div class="helper-banner"><strong>How it works:</strong> Juniors post the books they need. Seniors can contact them directly using the details shown on open requests.</div>
+    ${form}
+    <div class="section-heading wanted-results-heading"><div><h3>Students looking for books</h3></div></div>
+    ${posts.length
+      ? `<div class="wanted-grid">${posts.map(wantedCard).join("")}</div>`
+      : emptyState("No requests on the board yet", "Post the first book you need and help seniors know what to share.")}
+  `;
+}
+
+function wantedCard(post) {
+  const isOwner = state.identity.role === "junior"
+    && normalized(state.identity.name) === normalized(post.requesterName);
+  const canContact = post.status === "Open" && (state.identity.role === "senior" || isOwner);
+  const contact = canContact
+    ? `<p>Contact: ${contactLink(post.contact)}</p>`
+    : state.identity.role === "junior" && !isOwner && post.status === "Open"
+      ? "<p>Contact details are available to seniors and the requester.</p>"
+      : "";
+  const actions = isOwner ? `
+    <div class="listing-actions">
+      ${post.status === "Open" ? `<button class="button button-secondary button-small" data-action="wanted-found" data-wanted-id="${escapeHtml(post.id)}">Mark found</button>` : ""}
+      <button class="button button-danger button-small" data-action="wanted-delete" data-wanted-id="${escapeHtml(post.id)}">Remove</button>
+    </div>` : "";
+  return `
+    <article class="listing-panel wanted-card">
+      <div class="listing-topline">
+        <div><h3 class="listing-title">${escapeHtml(post.title)}</h3><p class="listing-subtitle">${escapeHtml(post.author || "Author not specified")} · ${escapeHtml(post.department)} · ${escapeHtml(post.semester)}</p></div>
+        ${statusPill(post.status)}
+      </div>
+      <div class="request-info">
+        <p>Requested by <strong>${escapeHtml(post.requesterName)}</strong> · ${new Date(post.createdAt).toLocaleDateString()}</p>
+        ${post.note ? `<p>${escapeHtml(post.note)}</p>` : ""}
+        ${contact}
+      </div>
+      ${actions}
+    </article>
+  `;
 }
 
 function modeLabel(book) {
@@ -422,6 +525,50 @@ function handleBookSubmit(form) {
   render();
 }
 
+function handleWantedSubmit(form) {
+  const data = new FormData(form);
+  const title = String(data.get("title") || "").trim();
+  const requesterName = String(data.get("requesterName") || "").trim();
+  const contact = String(data.get("contact") || "").trim();
+  const error = document.getElementById("wantedFormError");
+  if (state.identity.role !== "junior") {
+    error.textContent = "Switch to “I’m a junior” to post a wanted book.";
+    return;
+  }
+  if (!title || !requesterName || !String(data.get("department")).trim() || !String(data.get("semester")).trim()) {
+    error.textContent = "Add a book title, your name, department, and year / semester.";
+    return;
+  }
+  if (!contactLooksValid(contact)) {
+    error.textContent = "Enter a valid email address or phone number so students can reach you.";
+    return;
+  }
+  if (state.wanted.some((post) => post.status === "Open"
+      && normalized(post.requesterName) === normalized(requesterName)
+      && normalized(post.title) === normalized(title))) {
+    error.textContent = "You already have an open request for this book.";
+    return;
+  }
+
+  state.wanted.unshift({
+    id: makeId(),
+    title,
+    author: String(data.get("author") || "").trim(),
+    department: String(data.get("department")),
+    semester: String(data.get("semester")),
+    note: String(data.get("note") || "").trim(),
+    requesterName,
+    contact,
+    status: "Open",
+    createdAt: new Date().toISOString(),
+  });
+  if (!saveWanted()) return;
+  state.identity.name = requesterName;
+  saveIdentity();
+  showToast("Your wanted book is now on the board.");
+  render();
+}
+
 function openRequestDialog(bookId) {
   const book = state.books.find((item) => item.id === bookId);
   if (!book || book.status !== "Available") {
@@ -552,6 +699,26 @@ function handleAction(event) {
       showToast("Marked handed over. The book is no longer in Browse.");
       render();
     }
+  } else if (action === "wanted-found" || action === "wanted-delete") {
+    const post = state.wanted.find((item) => item.id === button.dataset.wantedId);
+    const isOwner = state.identity.role === "junior"
+      && post
+      && normalized(post.requesterName) === normalized(state.identity.name);
+    if (!isOwner) {
+      showToast("Only the student who posted this request can update it.", true);
+      return;
+    }
+    if (action === "wanted-found") {
+      if (post.status !== "Open") return;
+      post.status = "Found";
+      if (!saveWanted()) return;
+      showToast("Marked found. Thanks for using the wanted board.");
+    } else {
+      state.wanted = state.wanted.filter((item) => item.id !== post.id);
+      if (!saveWanted()) return;
+      showToast("Wanted request removed.");
+    }
+    render();
   }
 }
 
@@ -578,6 +745,9 @@ function handleSubmit(event) {
   } else if (form.id === "bookForm") {
     event.preventDefault();
     handleBookSubmit(form);
+  } else if (form.id === "wantedForm") {
+    event.preventDefault();
+    handleWantedSubmit(form);
   } else if (form.id === "requestForm") {
     event.preventDefault();
     handleRequestSubmit(form);
@@ -622,6 +792,7 @@ function handleMeetupInput(event) {
 
 function init() {
   loadStorage();
+  loadWanted();
   document.addEventListener("click", handleClick);
   document.addEventListener("submit", handleSubmit);
   document.addEventListener("input", handleFilterEvent);
@@ -633,6 +804,10 @@ function init() {
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY || event.key === IDENTITY_KEY) {
       loadStorage();
+      render();
+    }
+    if (event.key === WANTED_KEY) {
+      loadWanted();
       render();
     }
   });
