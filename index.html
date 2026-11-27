@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <meta name="description" content="Pass your textbooks forward with your campus community.">
+    <title>Campus Shelf — College Book Exchange</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Campus Shelf home" data-view="browse">
+        <span class="brand-mark" aria-hidden="true">cs</span>
+        <span>campus<span class="brand-accent">shelf</span></span>
+      </a>
+      <div class="identity-panel">
+        <div class="role-switch" role="group" aria-label="Choose your role">
+          <button type="button" class="role-button" data-role="senior" aria-pressed="false">I’m a senior</button>
+          <button type="button" class="role-button" data-role="junior" aria-pressed="true">I’m a junior</button>
+        </div>
+        <form id="identityForm" class="identity-form">
+          <label class="sr-only" for="studentName">Your name</label>
+          <input id="studentName" name="studentName" maxlength="60" placeholder="Your name" autocomplete="given-name" required>
+          <button class="identity-save" type="submit">Save name</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">YOUR CAMPUS BOOK EXCHANGE</p>
+          <h1>Good books find <span>new readers.</span></h1>
+          <p class="welcome-copy">Pass a textbook forward. Find your next one from a student who’s been there.</p>
+        </div>
+        <div class="campus-note"><span class="note-icon" aria-hidden="true">✦</span><span>Made for students,<br><strong>shared on campus.</strong></span></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Campus exchange stats">
+        <article class="stat-card"><span class="stat-icon mint" aria-hidden="true">↗</span><div><strong id="sharedCount">0</strong><span>Books shared</span></div></article>
+        <article class="stat-card"><span class="stat-icon blue" aria-hidden="true">◎</span><div><strong id="requestCount">0</strong><span>Requests made</span></div></article>
+        <article class="stat-card"><span class="stat-icon gold" aria-hidden="true">₹</span><div><strong id="savedAmount">₹0</strong><span>Estimated saved</span></div></article>
+      </section>
+
+      <nav class="main-nav" id="mainNav" aria-label="Marketplace sections"></nav>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <section id="appView" aria-live="polite"></section>
+    </main>
+
+    <dialog id="requestDialog" class="dialog">
+      <form id="requestForm" class="dialog-card" novalidate>
+        <button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">ONE GOOD BOOK, ONE NEW READER</p>
+        <h2>Request this book</h2>
+        <p class="dialog-book-title" id="requestBookTitle"></p>
+        <input type="hidden" name="bookId">
+        <label class="field-label">Your name<input name="name" maxlength="60" required autocomplete="name"></label>
+        <label class="field-label">Email or phone<input name="contact" maxlength="120" required autocomplete="email" placeholder="How can the donor reach you?"></label>
+        <label class="field-label">A short message<textarea name="message" maxlength="240" rows="3" placeholder="Tell them when you’d like to pick it up."></textarea></label>
+        <p class="form-error" id="requestError" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Send request <span aria-hidden="true">→</span></button>
+        <p class="prototype-note">This demo saves your request in this browser only.</p>
+      </form>
+    </dialog>
+
+    <footer class="site-footer">A little knowledge goes a long way. <span>Campus Shelf · Student prototype</span></footer>
+  </body>
+</html>
