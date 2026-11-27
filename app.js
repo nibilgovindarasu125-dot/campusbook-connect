@@ -598,6 +598,12 @@ function handleClick(event) {
     state.view = viewButton.dataset.view;
     state.editingId = null;
     render();
+    const scrollTarget = viewButton.dataset.scrollTarget;
+    if (scrollTarget) {
+      requestAnimationFrame(() => {
+        document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
     return;
   }
   if (event.target.closest("[data-close-dialog]")) requestDialog.close();
