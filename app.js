@@ -41,6 +41,8 @@ const requestDialog = document.getElementById("requestDialog");
 const toast = document.getElementById("toast");
 let toastTimer;
 let scrollRevealObserver;
+let scrollProgressFrame = 0;
+const statAnimationFrames = new WeakMap();
 
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ?? `book-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -165,9 +167,54 @@ function estimatedSavings() {
 }
 
 function renderStats() {
-  document.getElementById("sharedCount").textContent = state.books.filter((book) => book.status === "Handed over").length;
-  document.getElementById("requestCount").textContent = state.books.reduce((total, book) => total + (book.requests || []).length, 0);
-  document.getElementById("savedAmount").textContent = formatRupees(estimatedSavings());
+  animateStat(document.getElementById("sharedCount"), state.books.filter((book) => book.status === "Handed over").length);
+  animateStat(document.getElementById("requestCount"), state.books.reduce((total, book) => total + (book.requests || []).length, 0));
+  animateStat(document.getElementById("savedAmount"), estimatedSavings(), formatRupees);
+}
+
+function animateStat(element, target, formatter = (value) => String(value)) {
+  if (!element || Number(element.dataset.statTarget) === target) return;
+  const previousFrame = statAnimationFrames.get(element);
+  if (previousFrame) cancelAnimationFrame(previousFrame);
+
+  const startValue = Number(element.dataset.statCurrent) || 0;
+  element.dataset.statTarget = String(target);
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || document.visibilityState === "hidden" || startValue === target) {
+    element.textContent = formatter(target);
+    element.dataset.statCurrent = String(target);
+    return;
+  }
+
+  const startTime = performance.now();
+  const duration = 850;
+  const update = (now) => {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - (1 - progress) ** 3;
+    const current = Math.round(startValue + (target - startValue) * eased);
+    element.textContent = formatter(current);
+    element.dataset.statCurrent = String(current);
+    if (progress < 1) {
+      statAnimationFrames.set(element, requestAnimationFrame(update));
+    } else {
+      statAnimationFrames.delete(element);
+    }
+  };
+  statAnimationFrames.set(element, requestAnimationFrame(update));
+}
+
+function updateScrollProgress() {
+  scrollProgressFrame = 0;
+  const progress = document.getElementById("scrollProgress");
+  if (!progress) return;
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const percentage = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
+  progress.style.transform = `scaleX(${percentage})`;
+}
+
+function scheduleScrollProgress() {
+  if (scrollProgressFrame) return;
+  scrollProgressFrame = requestAnimationFrame(updateScrollProgress);
 }
 
 function visibleViews() {
@@ -196,6 +243,11 @@ function render() {
   else if (state.view === "donate") renderDonateForm();
   else if (state.view === "listings") renderListings();
   else renderRequests();
+  appView.classList.remove("view-enter");
+  if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    void appView.offsetWidth;
+    appView.classList.add("view-enter");
+  }
   setupScrollReveals();
 }
 
@@ -230,6 +282,26 @@ function setupScrollReveals() {
     element.dataset.reveal = "hidden";
     scrollRevealObserver.observe(element);
   });
+
+  if (!reduceMotion && window.matchMedia?.("(pointer: fine)").matches) {
+    document.querySelectorAll(".book-card").forEach((card) => {
+      if (card.dataset.tiltReady) return;
+      card.dataset.tiltReady = "true";
+      card.addEventListener("pointermove", (event) => {
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+          card.style.transform = "";
+          return;
+        }
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
+    });
+  }
 }
 
 function renderBrowse() {
@@ -339,6 +411,7 @@ function bookCard(book, index) {
   return `
     <article class="book-card">
       <div class="book-cover cover-${index % 5}" aria-hidden="true">
+        <span class="cover-shine"></span>
         <span class="cover-subject">${escapeHtml(book.subject)}</span>
         <span class="cover-letters">${escapeHtml(coverLetters)}</span>
         <span class="cover-rule"></span>
@@ -829,6 +902,9 @@ function handleMeetupInput(event) {
 function init() {
   loadStorage();
   loadWanted();
+  window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
+  window.addEventListener("resize", scheduleScrollProgress, { passive: true });
+  updateScrollProgress();
   document.addEventListener("click", handleClick);
   document.addEventListener("submit", handleSubmit);
   document.addEventListener("input", handleFilterEvent);
