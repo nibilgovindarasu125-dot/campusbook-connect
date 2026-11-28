@@ -9,6 +9,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 - Request a book, accept or decline requests, suggest a meetup, and confirm handoff.
 - Post wanted books as a junior; seniors can contact the requester, who can mark the request found or remove it.
 - Dashboard stats for completed handoffs, book requests, and estimated savings.
+- Scroll-triggered card and section reveals, animated hero artwork, and subtle hover feedback; honors reduced-motion preferences.
 
 ## Run it
 
@@ -38,6 +39,7 @@ Reloading seeds the original 12 sample books again.
 - Contact details on open wanted posts are visible to senior-mode users and the requester. Do not enter real personal information.
 - The default meetup suggestion is “Library entrance, 4 PM” and can be changed on an accepted listing.
 - The stats banner estimates savings from books marked handed over; it is illustrative, not financial reporting.
+- Motion is decorative only. Users who enable reduced motion in their device settings see the same interface without animation or smooth scrolling.
 
 ## Suggested demo walkthrough
 

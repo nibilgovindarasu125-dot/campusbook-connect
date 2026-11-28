@@ -40,6 +40,7 @@ const nav = document.getElementById("mainNav");
 const requestDialog = document.getElementById("requestDialog");
 const toast = document.getElementById("toast");
 let toastTimer;
+let scrollRevealObserver;
 
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ?? `book-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -195,6 +196,40 @@ function render() {
   else if (state.view === "donate") renderDonateForm();
   else if (state.view === "listings") renderListings();
   else renderRequests();
+  setupScrollReveals();
+}
+
+function setupScrollReveals() {
+  const targets = document.querySelectorAll(
+    ".hero-copy, .hero-art, .stat-card, #appView .section-heading, #appView .filter-bar, #appView .book-card, #appView .wanted-card, #appView .form-panel, #appView .listing-panel, #appView .request-panel, #appView .helper-banner, #appView .empty-state",
+  );
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const groupCounts = new Map();
+
+  if (!reduceMotion && "IntersectionObserver" in window && !scrollRevealObserver) {
+    scrollRevealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.dataset.reveal = "visible";
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -24px 0px" });
+  }
+
+  targets.forEach((element) => {
+    if (element.dataset.reveal) return;
+    if (reduceMotion || !scrollRevealObserver) {
+      element.dataset.reveal = "visible";
+      return;
+    }
+
+    const parent = element.parentElement;
+    const index = groupCounts.get(parent) || 0;
+    groupCounts.set(parent, index + 1);
+    element.style.setProperty("--reveal-delay", `${Math.min(index * 70, 350)}ms`);
+    element.dataset.reveal = "hidden";
+    scrollRevealObserver.observe(element);
+  });
 }
 
 function renderBrowse() {
@@ -329,6 +364,7 @@ function renderBookResults() {
   results.innerHTML = books.length
     ? `<div class="book-grid">${books.map((book, index) => bookCard(book, index)).join("")}</div>`
     : `<div class="empty-state"><div class="empty-icon" aria-hidden="true">⌕</div><h3>No books match your search</h3><p>Try another title or clear a filter to see more books.</p></div>`;
+  setupScrollReveals();
 }
 
 function renderDonateForm(book = null) {
