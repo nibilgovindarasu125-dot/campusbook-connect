@@ -42,6 +42,7 @@ const toast = document.getElementById("toast");
 let toastTimer;
 let scrollRevealObserver;
 let scrollProgressFrame = 0;
+let celebrationTimer;
 const statAnimationFrames = new WeakMap();
 
 function makeId() {
@@ -206,15 +207,52 @@ function animateStat(element, target, formatter = (value) => String(value)) {
 function updateScrollProgress() {
   scrollProgressFrame = 0;
   const progress = document.getElementById("scrollProgress");
-  if (!progress) return;
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  const percentage = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
-  progress.style.transform = `scaleX(${percentage})`;
+  if (progress) {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const percentage = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
+    progress.style.transform = `scaleX(${percentage})`;
+  }
+
+  const layers = document.querySelectorAll(".hero-art [data-parallax]");
+  if (!layers.length) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    layers.forEach((layer) => layer.style.setProperty("--parallax-y", "0px"));
+    return;
+  }
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  const heroScroll = Math.max(0, -hero.getBoundingClientRect().top);
+  layers.forEach((layer) => {
+    const speed = Number(layer.dataset.parallax) || 0;
+    const offset = Math.min(heroScroll * speed, 24);
+    layer.style.setProperty("--parallax-y", `${offset.toFixed(2)}px`);
+  });
 }
 
 function scheduleScrollProgress() {
   if (scrollProgressFrame) return;
   scrollProgressFrame = requestAnimationFrame(updateScrollProgress);
+}
+
+function celebrateHandover() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const celebration = document.getElementById("celebration");
+  if (!celebration) return;
+  const colors = ["#2563eb", "#78a5f4", "#aecbff", "#f0c66d", "#8cc9ad"];
+  const particles = Array.from({ length: 28 }, (_, index) => {
+    const particle = document.createElement("span");
+    particle.className = "confetti-piece";
+    particle.style.setProperty("--confetti-color", colors[index % colors.length]);
+    particle.style.setProperty("--confetti-x", `${Math.round((Math.random() - 0.5) * window.innerWidth * 0.9)}px`);
+    particle.style.setProperty("--confetti-turn", `${Math.round((Math.random() - 0.5) * 900)}deg`);
+    particle.style.setProperty("--confetti-delay", `${Math.floor(Math.random() * 180)}ms`);
+    particle.style.setProperty("--confetti-radius", index % 3 === 0 ? "50%" : "2px");
+    return particle;
+  });
+
+  window.clearTimeout(celebrationTimer);
+  celebration.replaceChildren(...particles);
+  celebrationTimer = window.setTimeout(() => celebration.replaceChildren(), 1800);
 }
 
 function visibleViews() {
@@ -804,7 +842,8 @@ function handleAction(event) {
         accepted.meetup = input.value.trim();
       }
       book.status = "Handed over";
-      saveBooks();
+      if (!saveBooks()) return;
+      celebrateHandover();
       showToast("Marked handed over. The book is no longer in Browse.");
       render();
     }

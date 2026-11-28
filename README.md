@@ -9,7 +9,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 - Request a book, accept or decline requests, suggest a meetup, and confirm handoff.
 - Post wanted books as a junior; seniors can contact the requester, who can mark the request found or remove it.
 - Dashboard stats for completed handoffs, book requests, and estimated savings.
-- Scroll-triggered card and section reveals, floating hero artwork, interactive book-card tilt and cover shine, animated stats, page transitions, and a scroll progress indicator; honors reduced-motion preferences.
+- Scroll-triggered reveals, layered hero parallax, a slowly shifting blue gradient, staggered headline, floating artwork, interactive book-card tilt and cover shine, animated stats, page transitions, a scroll progress indicator, and a handoff celebration; honors reduced-motion preferences.
 
 ## Run it
 
