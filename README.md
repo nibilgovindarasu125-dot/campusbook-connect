@@ -9,7 +9,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 - Request a book, accept or decline requests, suggest a meetup, and confirm handoff.
 - Post wanted books as a junior; seniors can contact the requester, who can mark the request found or remove it.
 - Dashboard stats for completed handoffs, book requests, and estimated savings.
-- Scroll-triggered reveals, layered hero parallax, a slowly shifting blue gradient, staggered headline, floating artwork, interactive book-card tilt and cover shine, animated stats, page transitions, a scroll progress indicator, seasonal effects (including Christmas lights and snowfall in winter), and a handoff celebration; honors reduced-motion preferences.
+- A cinematic bookshelf intro: a featured book slides free, opens centered to reveal a two-page spread, turns a page, then fades into the app as the spread finishes opening. Also includes scroll reveals, layered hero parallax, interactive book-card tilt and cover shine, animated stats, seasonal effects, and a handoff celebration; honors reduced-motion preferences.
 
 ## Run it
 
@@ -21,8 +21,8 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 
 | Role | Username | Password | Demo identity |
 | --- | --- | --- | --- |
-| Junior | `isha` | `isha123` | Isha Nair |
-| Junior | `aarav` | `aarav123` | Aarav Kulkarni |
+| Junior | `dharun` | `dharun123` | Dharun |
+| Junior | `harish` | `harish123` | Harish |
 | Senior | `monish` | `monish123` | Monish |
 | Senior | `arjun` | `arjun123` | Arjun Menon |
 
@@ -69,10 +69,10 @@ Reloading seeds the current 18 sample books again.
 
 ## Suggested demo walkthrough
 
-1. Sign in through the Junior form with `isha / isha123`, browse for *Discrete Mathematics*, and send a request.
+1. Sign in through the Junior form with `dharun / dharun123`, browse for *Discrete Mathematics*, and send a request.
 2. Sign out and use the Senior form with `monish / monish123`; the request appears in **Incoming orders**.
 3. Accept the request, then mark the book handed over.
-4. Sign back in as Isha and check **My requests** for the updated status.
+4. Sign back in as Dharun and check **My requests** for the updated status.
 
 ## Ideas for a next version
 

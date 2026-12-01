@@ -16,9 +16,17 @@ const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "nibilgovind1";
 const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
 const STUDY_YEARS = ["1st Year", "2nd Year", "3rd Year", "Final Year"];
+const JUNIOR_DEMO_NAME_MIGRATIONS = new Map([
+  ["Isha Nair", "Dharun"],
+  ["Aarav Kulkarni", "Harish"],
+]);
+const LEGACY_SAMPLE_WANTED_POST_MIGRATIONS = [
+  { title: "Engineering Mathematics", oldName: "Isha Nair", oldContact: "isha.nair@campus.edu", name: "Dharun", contact: "dharun@campus.edu" },
+  { title: "Introduction to Algorithms", oldName: "Aarav Kulkarni", oldContact: "aarav.kulkarni@campus.edu", name: "Harish", contact: "harish@campus.edu" },
+];
 const STUDENT_DEMO_ACCOUNTS = [
-  { username: "isha", password: "isha123", identity: { role: "junior", name: "Isha Nair", college: "Greenfield College", department: "Computer Science", year: "1st Year" } },
-  { username: "aarav", password: "aarav123", identity: { role: "junior", name: "Aarav Kulkarni", college: "Greenfield College", department: "Computer Science", year: "2nd Year" } },
+  { username: "dharun", password: "dharun123", identity: { role: "junior", name: "Dharun", college: "Greenfield College", department: "Computer Science", year: "1st Year" } },
+  { username: "harish", password: "harish123", identity: { role: "junior", name: "Harish", college: "Greenfield College", department: "Computer Science", year: "2nd Year" } },
   { username: "monish", password: "monish123", identity: { role: "senior", name: "Monish", college: "Greenfield College", department: "Computer Science", year: "3rd Year" } },
   { username: "arjun", password: "arjun123", identity: { role: "senior", name: "Arjun Menon", college: "Greenfield College", department: "Engineering", year: "3rd Year" } },
 ];
@@ -102,8 +110,8 @@ const sampleBooks = [
 ];
 
 const sampleWantedPosts = [
-  { title: "Engineering Mathematics", author: "K. A. Stroud", department: "Engineering", semester: "Year 1 · Semester 2", note: "A used copy is perfect. I can collect after class.", requesterName: "Isha Nair", contact: "isha.nair@campus.edu" },
-  { title: "Introduction to Algorithms", author: "Cormen et al.", department: "Computer Science", semester: "Year 2 · Semester 4", note: "Looking for an affordable copy for this semester.", requesterName: "Aarav Kulkarni", contact: "aarav.kulkarni@campus.edu" },
+  { title: "Engineering Mathematics", author: "K. A. Stroud", department: "Engineering", semester: "Year 1 · Semester 2", note: "A used copy is perfect. I can collect after class.", requesterName: "Dharun", contact: "dharun@campus.edu" },
+  { title: "Introduction to Algorithms", author: "Cormen et al.", department: "Computer Science", semester: "Year 2 · Semester 4", note: "Looking for an affordable copy for this semester.", requesterName: "Harish", contact: "harish@campus.edu" },
   { title: "Principles of Economics", author: "N. Gregory Mankiw", department: "Commerce", semester: "Year 1 · Semester 2", note: "Happy to borrow or buy in good condition.", requesterName: "Dev Shah", contact: "98765 11223" },
 ];
 
@@ -215,9 +223,12 @@ function loadStorage() {
       if (!STUDY_YEARS.includes(year)) {
         year = savedIdentity.role === "senior" ? "3rd Year" : "1st Year";
       }
+      const savedName = String(savedIdentity.name || "");
       state.identity = {
         role: ["3rd Year", "Final Year"].includes(year) ? "senior" : "junior",
-        name: String(savedIdentity.name || ""),
+        name: savedIdentity.role === "junior"
+          ? JUNIOR_DEMO_NAME_MIGRATIONS.get(savedName) || savedName
+          : savedName,
         college: String(savedIdentity.college || ""),
         department: String(savedIdentity.department || ""),
         year,
@@ -234,6 +245,19 @@ function loadWanted() {
     state.wanted = savedWanted ? JSON.parse(savedWanted) : seedWantedPosts();
     if (!Array.isArray(state.wanted)) throw new Error("Saved wanted-book data is invalid.");
     if (!savedWanted) saveWanted();
+    let namesChanged = false;
+    for (const post of state.wanted) {
+      if (!post || typeof post !== "object") continue;
+      const migration = LEGACY_SAMPLE_WANTED_POST_MIGRATIONS.find((candidate) =>
+        post.title === candidate.title
+        && post.requesterName === candidate.oldName
+        && post.contact === candidate.oldContact);
+      if (!migration) continue;
+      post.requesterName = migration.name;
+      post.contact = migration.contact;
+      namesChanged = true;
+    }
+    if (namesChanged) saveWanted();
   } catch {
     state.wanted = seedWantedPosts();
     saveWanted();
@@ -885,7 +909,7 @@ function renderStudentLogin() {
           </label>
           <p class="student-login-error" id="juniorLoginError" role="alert"></p>
           <button class="button button-primary button-full" type="submit">Continue as junior <span aria-hidden="true">→</span></button>
-          <p class="demo-login-hint">Demo: <code>isha / isha123</code> · <code>aarav / aarav123</code></p>
+          <p class="demo-login-hint">Demo: <code>dharun / dharun123</code> · <code>harish / harish123</code></p>
         </form>
         <form class="student-login-card senior-login-card" id="seniorLoginForm" novalidate>
           <span class="login-role-label">SENIOR</span>
@@ -1525,7 +1549,7 @@ function init() {
     window.setTimeout(() => {
       bookIntro.classList.remove("is-opening");
       bookIntro.classList.add("is-closing");
-    }, 2900);
+    }, 2600);
   }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });
