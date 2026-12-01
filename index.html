@@ -10,6 +10,29 @@
     <script src="app.js" defer></script>
   </head>
   <body>
+    <div class="book-intro" id="bookIntro" aria-hidden="true">
+      <div class="book-intro-pages">
+        <div class="book-intro-page book-intro-left">
+          <span class="intro-page-mark">C</span>
+        </div>
+        <div class="book-intro-spine"></div>
+        <div class="book-intro-page book-intro-right">
+          <span class="intro-page-heading">THE NEXT<br>CHAPTER</span>
+          <span class="intro-page-lines"></span>
+        </div>
+        <div class="book-intro-cover">
+          <div class="intro-cover-front">
+            <span class="intro-cover-kicker">CAMPUS EDITION</span>
+            <strong>Campus<br>Shelf</strong>
+            <span class="intro-cover-mark">CS</span>
+          </div>
+          <div class="intro-cover-back">
+            <span>GOOD BOOKS</span>
+            <strong>keep going.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
     <div class="celebration" id="celebration" aria-hidden="true"></div>
     <header class="site-header">
@@ -23,9 +46,11 @@
           <button type="button" class="role-button" data-role="junior" aria-pressed="true">I’m a junior</button>
         </div>
         <form id="identityForm" class="identity-form">
+          <label class="sr-only" for="studentCollege">College</label>
+          <input id="studentCollege" name="studentCollege" maxlength="80" placeholder="Your college" required>
           <label class="sr-only" for="studentName">Your name</label>
           <input id="studentName" name="studentName" maxlength="60" placeholder="Your name" autocomplete="given-name" required>
-          <button class="identity-save" type="submit">Save name</button>
+          <button class="identity-save" type="submit">Save profile</button>
         </form>
       </div>
     </header>

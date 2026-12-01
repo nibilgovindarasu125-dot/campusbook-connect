@@ -4,7 +4,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 
 ## What it includes
 
-- Search available books by title or author and filter by department, semester, and condition.
+- Search available books by title or author and filter by college, department, study year, and condition.
 - List, edit, or remove books as free, lendable, or low-cost.
 - Request a book, accept or decline requests, suggest a meetup, and confirm handoff.
 - Post wanted books as a junior; seniors can contact the requester, who can mark the request found or remove it.
@@ -15,7 +15,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 
 - Open `index.html` directly in a modern browser, or use VS Code’s **Live Server** extension.
 - No packages, build step, backend, or login are needed.
-- Choose **I’m a senior** or **I’m a junior**, then save a name. The chosen role and name are saved in this browser.
+- Select 1st, 2nd, 3rd, or Final year, add your college and department, then save your profile. The profile is saved in this browser.
 
 The app seeds 12 sample listings and three wanted posts on first load. All demo books, wanted posts, requests, identity, and meetup suggestions are stored in that browser’s `localStorage`; they are not shared with other devices.
 
@@ -36,17 +36,17 @@ Reloading seeds the original 12 sample books again.
 ## Prototype notes
 
 - This demo has no authentication or server-side persistence. Use test contact details.
-- Contact details on open wanted posts are visible to senior-mode users and the requester. Do not enter real personal information.
+- Contact details on open wanted posts are visible to 3rd/final-year students and the requester. Do not enter real personal information.
 - The default meetup suggestion is “Library entrance, 4 PM” and can be changed on an accepted listing.
 - The stats banner estimates savings from books marked handed over; it is illustrative, not financial reporting.
 - Motion is decorative only. Users who enable reduced motion in their device settings see the same interface without animation or smooth scrolling.
 
 ## Suggested demo walkthrough
 
-1. Choose **I’m a junior**, save a name, and post a book on the Wanted board.
-2. Switch to **I’m a senior** to view the open request and contact the student.
-3. List a book, switch to junior mode, and request it from the Browse books page.
-4. As the senior, accept the request and mark the book handed over after the meetup.
+1. Select 1st or 2nd year, save your college profile, and post a book on the Wanted board.
+2. Select 3rd or Final year to view the open request and contact the student.
+3. Sell or exchange a book from 3rd/final-year mode, switch to 1st/2nd year mode, and request it from the College bar.
+4. As the 3rd/final-year student, accept the request and mark the book handed over after the meetup.
 
 ## Ideas for a next version
 

@@ -3,6 +3,65 @@ const STORAGE_KEY = "campus-shelf-books-v1";
 const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
 const WANTED_KEY = "campus-shelf-wanted-v1";
+const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
+const STUDY_YEARS = ["1st Year", "2nd Year", "3rd Year", "Final Year"];
+
+const syllabusSubjects = {
+  "Computer Science": [
+    ["Programming Fundamentals", "C / Python, problem solving, data types"],
+    ["Digital Logic & Data Structures", "Logic gates, arrays, stacks, queues"],
+    ["Database & Operating Systems", "SQL, normalization, processes, memory"],
+    ["Cloud & Software Engineering", "SDLC, APIs, testing, deployment"],
+  ],
+  Engineering: [
+    ["Engineering Mathematics", "Calculus, matrices, differential equations"],
+    ["Applied Physics & Mechanics", "Mechanics, waves, material properties"],
+    ["Core Engineering Subjects", "Thermodynamics, circuits, manufacturing"],
+    ["Project & Professional Practice", "Capstone project, safety, management"],
+  ],
+  Science: [
+    ["Core Sciences", "Mathematics, physics, and chemistry foundations"],
+    ["Advanced Laboratory Science", "Experimental methods and instruments"],
+    ["Specialization & Research", "Department specialization and lab research"],
+    ["Project / Dissertation", "Independent research and viva"],
+  ],
+  Commerce: [
+    ["Accounting & Economics", "Principles of accounts and microeconomics"],
+    ["Business & Finance", "Costing, taxation, business law"],
+    ["Advanced Accounting", "Auditing, finance, market analysis"],
+    ["Entrepreneurship & Project", "Strategy, commerce project, taxation"],
+  ],
+  "Life Sciences": [
+    ["Cell Biology & Chemistry", "Cell structure, biomolecules, biochemistry"],
+    ["Genetics & Microbiology", "Inheritance, microbes, physiology"],
+    ["Molecular Biology", "Genomics, immunology, biotechnology"],
+    ["Research Methods", "Project work and dissertation"],
+  ],
+  Electrical: [
+    ["Circuit Fundamentals", "DC/AC circuits, measurements, electronics"],
+    ["Machines & Electromagnetics", "Transformers, motors, fields"],
+    ["Power Systems & Control", "Generation, transmission, control systems"],
+    ["Power Electronics & Project", "Converters, drives, final project"],
+  ],
+  Humanities: [
+    ["Foundational Humanities", "History, literature, sociology"],
+    ["Major Subject Foundations", "Core concepts and critical methods"],
+    ["Advanced Studies", "Specialization, fieldwork, research methods"],
+    ["Dissertation & Practice", "Independent study and presentation"],
+  ],
+  "Arts & Design": [
+    ["Design Foundations", "Drawing, color, typography, composition"],
+    ["Materials & Visual Culture", "Media, craft, history of design"],
+    ["Specialized Studio", "Advanced studio practice and portfolio"],
+    ["Capstone Portfolio", "Exhibition project and professional practice"],
+  ],
+  Other: [
+    ["Foundation Subjects", "Department foundations and core concepts"],
+    ["Intermediate Subjects", "Specialization fundamentals"],
+    ["Advanced Subjects", "Specialized theory and practical work"],
+    ["Final Project", "Project, internship, and viva"],
+  ],
+};
 
 const sampleBooks = [
   { title: "Engineering Mathematics", author: "K. A. Stroud", subject: "Mathematics", department: "Engineering", semester: "Year 1 · Semester 2", condition: "Good", mode: "Low-cost", price: 180, note: "A few pencil notes, all pages intact.", donorName: "Arjun Menon", donorContact: "arjun.menon@campus.edu" },
@@ -28,11 +87,11 @@ const sampleWantedPosts = [
 const state = {
   books: [],
   wanted: [],
-  identity: { role: "junior", name: "" },
+  identity: { role: "junior", name: "", college: "", department: "", year: "1st Year" },
   view: "browse",
   editingId: null,
   activeRequestBookId: null,
-  filters: { query: "", department: "", semester: "", condition: "" },
+  filters: { query: "", department: "", year: "", college: "", condition: "" },
 };
 
 const appView = document.getElementById("appView");
@@ -52,6 +111,7 @@ function makeId() {
 function seedBooks() {
   return sampleBooks.map((book, index) => ({
     ...book,
+    college: "Greenfield College",
     id: makeId(),
     status: index === 11 ? "Handed over" : index === 8 ? "Reserved" : "Available",
     requests: index === 8
@@ -64,6 +124,7 @@ function seedBooks() {
 function seedWantedPosts() {
   return sampleWantedPosts.map((post, index) => ({
     ...post,
+    college: "Greenfield College",
     id: makeId(),
     status: "Open",
     createdAt: new Date(Date.now() - index * 3600000).toISOString(),
@@ -84,8 +145,18 @@ function loadStorage() {
 
   try {
     const savedIdentity = JSON.parse(localStorage.getItem(IDENTITY_KEY) || "null");
-    if (savedIdentity && ["senior", "junior"].includes(savedIdentity.role)) {
-      state.identity = { role: savedIdentity.role, name: String(savedIdentity.name || "") };
+    if (savedIdentity) {
+      let year = String(savedIdentity.year || "");
+      if (!STUDY_YEARS.includes(year)) {
+        year = savedIdentity.role === "senior" ? "3rd Year" : "1st Year";
+      }
+      state.identity = {
+        role: ["3rd Year", "Final Year"].includes(year) ? "senior" : "junior",
+        name: String(savedIdentity.name || ""),
+        college: String(savedIdentity.college || ""),
+        department: String(savedIdentity.department || ""),
+        year,
+      };
     }
   } catch {
     localStorage.removeItem(IDENTITY_KEY);
@@ -257,8 +328,8 @@ function celebrateHandover() {
 
 function visibleViews() {
   return state.identity.role === "senior"
-    ? [["browse", "Browse books"], ["wanted", "Wanted board"], ["donate", "Donate a book"], ["listings", "My listings"], ["requests", "My requests"]]
-    : [["browse", "Browse books"], ["wanted", "Wanted board"], ["requests", "My requests"]];
+    ? [["browse", "College bar"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["donate", "Sell / exchange"], ["listings", "My listings"], ["requests", "My requests"]]
+    : [["browse", "College bar"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["requests", "My requests"]];
 }
 
 function renderNav() {
@@ -268,6 +339,7 @@ function renderNav() {
   document.querySelectorAll(".role-button").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.role === state.identity.role));
   });
+  document.getElementById("studentCollege").value = state.identity.college;
   document.getElementById("studentName").value = state.identity.name;
 }
 
@@ -277,6 +349,7 @@ function render() {
   renderNav();
   renderStats();
   if (state.view === "browse") renderBrowse();
+  else if (state.view === "syllabus") renderSyllabus();
   else if (state.view === "wanted") renderWantedBoard();
   else if (state.view === "donate") renderDonateForm();
   else if (state.view === "listings") renderListings();
@@ -342,19 +415,55 @@ function setupScrollReveals() {
   }
 }
 
+function renderSyllabus() {
+  const currentIndex = STUDY_YEARS.indexOf(state.identity.year);
+  const nextIndex = currentIndex >= 0 && currentIndex < 3 ? currentIndex + 1 : -1;
+  const department = state.identity.department || "Computer Science";
+  const subjectRows = syllabusSubjects[department] || syllabusSubjects.Other;
+  appView.innerHTML = `
+    <div class="section-heading">
+      <div><h2>Syllabus guide</h2><p>Know the subjects ahead for your department and study year.</p></div>
+    </div>
+    <div class="helper-banner"><strong>${escapeHtml(department)}</strong> · ${escapeHtml(state.identity.college || "Add your college in the profile bar")} · ${escapeHtml(state.identity.year || "Choose your year")}</div>
+    ${nextIndex >= 0 ? `
+      <div class="listing-panel syllabus-panel">
+        <div class="listing-topline">
+          <div><p class="eyebrow">YOUR NEXT YEAR</p><h3 class="listing-title">${STUDY_YEARS[nextIndex]} syllabus</h3></div>
+        </div>
+        <div class="syllabus-grid">
+          ${STUDY_YEARS.slice(0, nextIndex + 1).map((year, index) => `
+            <article class="syllabus-card ${index === nextIndex ? "next" : ""}">
+              <span>${year}</span>
+              <h4>${escapeHtml(subjectRows[index][0])}</h4>
+              <p>${escapeHtml(subjectRows[index][1])}</p>
+            </article>
+          `).join("")}
+        </div>
+      </div>` : `
+      <div class="listing-panel syllabus-panel">
+        <div class="listing-topline"><div><p class="eyebrow">FINAL YEAR</p><h3 class="listing-title">Final-year subjects & project</h3></div></div>
+        <div class="syllabus-grid">
+          ${subjectRows.map((item) => `<article class="syllabus-card"><h4>${escapeHtml(item[0])}</h4><p>${escapeHtml(item[1])}</p></article>`).join("")}
+        </div>
+      </div>`}
+  `;
+}
+
 function renderBrowse() {
   const available = state.books.filter((book) => book.status === "Available");
   const departments = [...new Set(available.map((book) => book.department))].sort();
-  const semesters = [...new Set(available.map((book) => book.semester))].sort();
+  const colleges = [...new Set(available.map((book) => book.college || "Greenfield College"))].sort();
+  const preferredCollege = state.filters.college || state.identity.college;
   appView.innerHTML = `
     <div class="section-heading">
-      <div><h2>Find your next read</h2><p>Good course books, passed along by students who’ve already taken the class.</p></div>
+      <div><h2>College book bar</h2><p>Buy or exchange course books only within ${preferredCollege ? escapeHtml(preferredCollege) : "your college community"}.</p></div>
       <span class="result-count" id="resultCount"></span>
     </div>
     <div class="filter-bar">
       <label class="filter-control search"><span class="search-mark" aria-hidden="true">⌕</span><span class="sr-only">Search title or author</span><input id="searchBooks" type="search" placeholder="Search title or author…" value="${escapeHtml(state.filters.query)}"></label>
+      <label class="filter-control"><span class="sr-only">Filter by college</span><select id="filterCollege"><option value="">All colleges</option>${colleges.map((item) => `<option ${preferredCollege === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
       <label class="filter-control"><span class="sr-only">Filter by department</span><select id="filterDepartment"><option value="">All departments</option>${departments.map((item) => `<option ${state.filters.department === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
-      <label class="filter-control"><span class="sr-only">Filter by semester</span><select id="filterSemester"><option value="">All semesters</option>${semesters.map((item) => `<option ${state.filters.semester === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
+      <label class="filter-control"><span class="sr-only">Filter by study year</span><select id="filterYear"><option value="">All study years</option>${STUDY_YEARS.map((item) => `<option ${state.filters.year === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
       <label class="filter-control"><span class="sr-only">Filter by condition</span><select id="filterCondition"><option value="">Any condition</option>${["New", "Good", "Fair"].map((item) => `<option ${state.filters.condition === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
     </div>
     <div id="bookResults"></div>
@@ -362,12 +471,25 @@ function renderBrowse() {
   renderBookResults();
 }
 
+function yearFromSemester(semester) {
+  if (!semester) return "";
+  if (semester.includes("Year 1")) return "1st Year";
+  if (semester.includes("Year 2")) return "2nd Year";
+  if (semester.includes("Year 3")) return "3rd Year";
+  if (semester.includes("Final")) return "Final Year";
+  return "";
+}
+
 function filteredBooks() {
   const query = normalized(state.filters.query);
   return state.books.filter((book) => book.status === "Available")
     .filter((book) => !query || normalized(`${book.title} ${book.author}`).includes(query))
+    .filter((book) => {
+      const college = state.filters.college || state.identity.college;
+      return !college || (book.college || "Greenfield College") === college;
+    })
     .filter((book) => !state.filters.department || book.department === state.filters.department)
-    .filter((book) => !state.filters.semester || book.semester === state.filters.semester)
+    .filter((book) => !state.filters.year || yearFromSemester(book.semester) === state.filters.year)
     .filter((book) => !state.filters.condition || book.condition === state.filters.condition)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
@@ -380,8 +502,9 @@ function renderWantedBoard() {
       <div class="form-grid">
         <label class="field-label wide">Book you need<input name="title" maxlength="120" required placeholder="e.g. Data Structures Using C"></label>
         <label class="field-label">Author <span class="field-help">Optional</span><input name="author" maxlength="100" placeholder="Author name"></label>
-        <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"].map((item) => `<option value="${item}">${item}</option>`).join("")}</select></label>
-        <label class="field-label">Year / semester<select name="semester" required><option value="">Choose year / semester</option>${Array.from({ length: 8 }, (_, index) => `Year ${Math.floor(index / 2) + 1} · Semester ${index + 1}`).map((item) => `<option value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(state.identity.college)}" placeholder="Your college"></label>
+        <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${DEPARTMENTS.map((item) => `<option ${state.identity.department === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">Study year<select name="semester" required><option value="">Choose study year</option>${STUDY_YEARS.map((item) => `<option ${state.identity.year === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
         <label class="field-label">Your name<input name="requesterName" maxlength="60" required value="${escapeHtml(state.identity.name)}" placeholder="Name students will see"></label>
         <label class="field-label">Your contact<input name="contact" maxlength="120" required placeholder="Email or phone"></label>
         <label class="field-label wide">A note for students<textarea name="note" maxlength="200" rows="2" placeholder="Condition, edition, or when you need it…"></textarea></label>
@@ -389,7 +512,7 @@ function renderWantedBoard() {
       <p class="form-error" id="wantedFormError" role="alert"></p>
       <div class="form-actions"><button class="button button-primary" type="submit">Post wanted book <span aria-hidden="true">→</span></button></div>
     </form>` : `
-    <div class="helper-banner"><strong>Looking for something?</strong> Switch to “I’m a junior” to post a wanted book.</div>`;
+    <div class="helper-banner"><strong>Looking for something?</strong> Select 1st or 2nd year to post a wanted book.</div>`;
   appView.innerHTML = `
     <div class="section-heading">
       <div><h2>Wanted board</h2><p>See what students need and connect them with a book from your shelf.</p></div>
@@ -400,7 +523,7 @@ function renderWantedBoard() {
     <div class="section-heading wanted-results-heading"><div><h3>Students looking for books</h3></div></div>
     ${posts.length
       ? `<div class="wanted-grid">${posts.map(wantedCard).join("")}</div>`
-      : emptyState("No requests on the board yet", "Post the first book you need and help seniors know what to share.")}
+      : emptyState("No requests on the board yet", "Post the first book you need and help 3rd/final-year students know what to share.")}
   `;
 }
 
@@ -411,7 +534,7 @@ function wantedCard(post) {
   const contact = canContact
     ? `<p>Contact: ${contactLink(post.contact)}</p>`
     : state.identity.role === "junior" && !isOwner && post.status === "Open"
-      ? "<p>Contact details are available to seniors and the requester.</p>"
+      ? "<p>Contact details are available to 3rd/final-year students and the requester.</p>"
       : "";
   const actions = isOwner ? `
     <div class="listing-actions">
@@ -444,7 +567,7 @@ function bookCard(book, index) {
   const canRequest = state.identity.role === "junior" && normalized(state.identity.name) !== normalized(book.donorName);
   const requestButton = canRequest
     ? `<button class="button button-primary button-small" type="button" data-action="request" data-book-id="${escapeHtml(book.id)}">Request this book <span aria-hidden="true">→</span></button>`
-    : `<span class="result-count">${state.identity.role === "senior" ? "Switch to junior to request" : "Add your name to request"}</span>`;
+    : `<span class="result-count">${state.identity.role === "senior" ? "Select 1st or 2nd year to request" : "Add your name to request"}</span>`;
   const coverLetters = book.title.split(/\s+/).slice(0, 3).map((part) => part[0]).join("").toUpperCase();
   return `
     <article class="book-card">
@@ -459,7 +582,7 @@ function bookCard(book, index) {
         <div class="book-card-top"><span class="subject-chip">${escapeHtml(book.subject)}</span><span class="condition-chip">${escapeHtml(book.condition)}</span></div>
         <h3>${escapeHtml(book.title)}</h3>
         <p class="book-author">${escapeHtml(book.author)}</p>
-        <div class="book-meta"><span>${escapeHtml(book.department)}</span><span>${escapeHtml(book.semester)}</span></div>
+        <div class="book-meta"><span>${escapeHtml(book.college || "Greenfield College")}</span><span>${escapeHtml(book.department)}</span><span>${escapeHtml(yearFromSemester(book.semester) || book.semester)}</span></div>
         ${book.note ? `<p class="book-note">${escapeHtml(book.note)}</p>` : ""}
         <div class="book-card-footer"><div>${modeLabel(book)}<span class="donor-caption">Shared by ${escapeHtml(book.donorName)}</span></div>${requestButton}</div>
       </div>
@@ -493,8 +616,9 @@ function renderDonateForm(book = null) {
         <label class="field-label wide">Book title<input name="title" maxlength="120" required value="${escapeHtml(current.title)}" placeholder="e.g. Engineering Mathematics"></label>
         <label class="field-label">Author<input name="author" maxlength="100" required value="${escapeHtml(current.author)}" placeholder="Author name"></label>
         <label class="field-label">Subject<input name="subject" maxlength="60" required value="${escapeHtml(current.subject)}" placeholder="e.g. Calculus"></label>
-        <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"].map((item) => `<option ${current.department === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
-        <label class="field-label">Year / semester<select name="semester" required><option value="">Choose year / semester</option>${Array.from({ length: 8 }, (_, index) => `Year ${Math.floor(index / 2) + 1} · Semester ${index + 1}`).map((item) => `<option ${current.semester === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(current.college || state.identity.college)}" placeholder="Your college"></label>
+        <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${DEPARTMENTS.map((item) => `<option ${current.department === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
+        <label class="field-label">Study year<select name="semester" required><option value="">Choose study year</option>${STUDY_YEARS.map((item) => `<option ${yearFromSemester(current.semester) === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
         <label class="field-label">Condition<select name="condition" required>${["New", "Good", "Fair"].map((item) => `<option ${current.condition === item ? "selected" : ""}>${item}</option>`).join("")}</select></label>
         <label class="field-label">How would you share it?<select name="mode" id="listingMode" required>${["Free", "Lend", "Low-cost"].map((item) => `<option ${current.mode === item ? "selected" : ""}>${item}</option>`).join("")}</select></label>
         <label class="field-label conditional-price ${current.mode === "Low-cost" ? "" : ""}" id="priceField" ${current.mode === "Low-cost" ? "" : "hidden"}>Price in rupees<input name="price" type="number" min="1" max="100000" step="1" value="${escapeHtml(current.price)}" placeholder="e.g. 150"><span class="field-help">Keep it student-friendly.</span></label>
@@ -622,12 +746,13 @@ function handleBookSubmit(form) {
   const price = mode === "Low-cost" ? Number(data.get("price")) : "";
   const error = document.getElementById("bookFormError");
   if (state.identity.role !== "senior") {
-    error.textContent = "Switch to “I’m a senior” to list a book.";
+    error.textContent = "Select 3rd year or final year to sell or exchange a book.";
     return;
   }
   if (!String(data.get("title")).trim() || !String(data.get("author")).trim() || !String(data.get("subject")).trim()
-      || !String(data.get("department")).trim() || !String(data.get("semester")).trim()) {
-    error.textContent = "Add a title, author, subject, department, and year / semester.";
+      || !String(data.get("department")).trim() || !String(data.get("semester")).trim()
+      || !String(data.get("college")).trim()) {
+    error.textContent = "Add a title, author, subject, college, department, and study year.";
     return;
   }
   if (!String(data.get("donorName")).trim()) {
@@ -649,6 +774,7 @@ function handleBookSubmit(form) {
     title: String(data.get("title")).trim(),
     author: String(data.get("author")).trim(),
     subject: String(data.get("subject")).trim(),
+    college: String(data.get("college")).trim(),
     department: String(data.get("department")),
     semester: String(data.get("semester")),
     condition: String(data.get("condition")),
@@ -679,11 +805,12 @@ function handleWantedSubmit(form) {
   const contact = String(data.get("contact") || "").trim();
   const error = document.getElementById("wantedFormError");
   if (state.identity.role !== "junior") {
-    error.textContent = "Switch to “I’m a junior” to post a wanted book.";
+    error.textContent = "Select 1st or 2nd year to post a wanted book.";
     return;
   }
-  if (!title || !requesterName || !String(data.get("department")).trim() || !String(data.get("semester")).trim()) {
-    error.textContent = "Add a book title, your name, department, and year / semester.";
+  if (!title || !requesterName || !String(data.get("department")).trim()
+      || !String(data.get("semester")).trim() || !String(data.get("college")).trim()) {
+    error.textContent = "Add a book title, your name, college, department, and study year.";
     return;
   }
   if (!contactLooksValid(contact)) {
@@ -701,6 +828,7 @@ function handleWantedSubmit(form) {
     id: makeId(),
     title,
     author: String(data.get("author") || "").trim(),
+    college: String(data.get("college")).trim(),
     department: String(data.get("department")),
     semester: String(data.get("semester")),
     note: String(data.get("note") || "").trim(),
@@ -873,8 +1001,9 @@ function handleAction(event) {
 function handleFilterEvent(event) {
   const target = event.target;
   if (target.id === "searchBooks") state.filters.query = target.value;
+  else if (target.id === "filterCollege") state.filters.college = target.value;
   else if (target.id === "filterDepartment") state.filters.department = target.value;
-  else if (target.id === "filterSemester") state.filters.semester = target.value;
+  else if (target.id === "filterYear") state.filters.year = target.value;
   else if (target.id === "filterCondition") state.filters.condition = target.value;
   else return;
   renderBookResults();
@@ -885,10 +1014,16 @@ function handleSubmit(event) {
   if (form.id === "identityForm") {
     event.preventDefault();
     const name = document.getElementById("studentName").value.trim();
-    if (!name) return;
+    const college = document.getElementById("studentCollege").value.trim();
+    if (!name || !college) {
+      showToast("Add your college and name.", true);
+      return;
+    }
     state.identity.name = name;
+    state.identity.college = college;
+    state.filters.college = college;
     saveIdentity();
-    showToast("Name saved for this browser.");
+    showToast("Student profile saved for this browser.");
     render();
   } else if (form.id === "bookForm") {
     event.preventDefault();
@@ -928,6 +1063,33 @@ function handleClick(event) {
   handleAction(event);
 }
 
+function handleWaterRipple(event) {
+  if (event.button !== 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (!(event.target instanceof Element)) return;
+  const target = event.target.closest("button:not(:disabled), a[href], [role='button']");
+  if (!target || target.getAttribute("aria-disabled") === "true") return;
+
+  const bounds = target.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const ripple = document.createElement("span");
+  ripple.className = "water-ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  ripple.style.setProperty("--water-scale", String(Math.hypot(
+    Math.max(x, bounds.width - x),
+    Math.max(y, bounds.height - y),
+  ) / 5));
+
+  target.classList.add("water-ripple-host");
+  target.append(ripple);
+  ripple.addEventListener("animationend", () => {
+    ripple.remove();
+    if (!target.querySelector(".water-ripple")) target.classList.remove("water-ripple-host");
+  }, { once: true });
+}
+
 function handleMeetupInput(event) {
   const input = event.target.closest("[data-meetup]");
   if (!input) return;
@@ -941,9 +1103,18 @@ function handleMeetupInput(event) {
 function init() {
   loadStorage();
   loadWanted();
+  const bookIntro = document.getElementById("bookIntro");
+  if (bookIntro && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    bookIntro.classList.add("is-opening");
+    window.setTimeout(() => {
+      bookIntro.classList.remove("is-opening");
+      bookIntro.classList.add("is-closing");
+    }, 2400);
+  }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });
   updateScrollProgress();
+  document.addEventListener("pointerdown", handleWaterRipple);
   document.addEventListener("click", handleClick);
   document.addEventListener("submit", handleSubmit);
   document.addEventListener("input", handleFilterEvent);
