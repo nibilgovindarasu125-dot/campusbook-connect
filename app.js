@@ -1100,9 +1100,62 @@ function handleMeetupInput(event) {
   saveBooks();
 }
 
+function renderSeasonalEffects() {
+  const effects = document.getElementById("seasonalEffects");
+  if (!effects) return;
+
+  const month = new Date().getMonth();
+  const season = month === 11 || month <= 1
+    ? "winter"
+    : month <= 4
+      ? "spring"
+      : month <= 7
+        ? "summer"
+        : "autumn";
+  document.documentElement.dataset.season = season;
+
+  const seasonalContent = {
+    winter: { particle: "❄", count: 16 },
+    spring: { particle: "✿", count: 12 },
+    summer: { particle: "", count: 10 },
+    autumn: { particle: "🍂", count: 12 },
+  }[season];
+  const fragment = document.createDocumentFragment();
+
+  for (let index = 0; index < seasonalContent.count; index += 1) {
+    const particle = document.createElement("span");
+    particle.className = `season-particle ${season === "summer" ? "summer-mote" : ""}`;
+    particle.textContent = seasonalContent.particle;
+    particle.style.setProperty("--x", `${(index * 37 + 9) % 100}%`);
+    particle.style.setProperty("--y", `${12 + (index * 17) % 78}%`);
+    particle.style.setProperty("--drift", `${(index % 2 === 0 ? 1 : -1) * (38 + (index % 5) * 13)}px`);
+    particle.style.setProperty("--spin", `${(index % 2 === 0 ? 1 : -1) * (160 + (index % 4) * 90)}deg`);
+    particle.style.setProperty("--duration", `${11 + (index % 6) * 1.7}s`);
+    particle.style.setProperty("--delay", `${-(index % 12) * 1.15}s`);
+    particle.style.setProperty("--size", `${12 + (index % 4) * 4}px`);
+    fragment.append(particle);
+  }
+
+  if (season === "winter") {
+    const lights = document.createElement("div");
+    lights.className = "season-lights";
+    for (let index = 0; index < 9; index += 1) {
+      const light = document.createElement("span");
+      light.className = "season-light";
+      light.style.setProperty("--x", `${6 + index * 11}%`);
+      light.style.setProperty("--light-delay", `${index * 0.17}s`);
+      lights.append(light);
+    }
+    fragment.append(lights);
+  }
+
+  effects.replaceChildren(fragment);
+}
+
 function init() {
   loadStorage();
   loadWanted();
+  renderSeasonalEffects();
   const bookIntro = document.getElementById("bookIntro");
   if (bookIntro && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     bookIntro.classList.add("is-opening");
