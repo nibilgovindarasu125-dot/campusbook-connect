@@ -66,11 +66,13 @@ html[data-season="autumn"] .season-particle {
 }
 .season-lights {
   position: absolute;
-  top: 70px;
+  z-index: 0;
+  top: 0;
   left: 0;
   width: 100%;
   height: 24px;
   background: linear-gradient(177deg, transparent 0 43%, rgba(48, 77, 55, .44) 45% 47%, transparent 49%);
+  pointer-events: none;
 }
 .season-light {
   position: absolute;
@@ -372,10 +374,15 @@ h1 em { display: inline-block; color: var(--blue); font-style: normal; font-weig
 .hero-title-line > span { display: inline-block; animation: title-line-enter .72s cubic-bezier(.2,.8,.2,1) both; }
 .hero-title-line:nth-child(2) > span { animation-delay: .16s; }
 .welcome-copy { max-width: 440px; margin-bottom: 20px; color: #667995; font-size: 14px; line-height: 1.65; }
-.hero-cta { display: inline-flex; min-height: 42px; align-items: center; gap: 14px; border-radius: 9px; padding: 0 15px; color: white; background: var(--blue); font-size: 11px; font-weight: 750; transition: background .18s, transform .18s; }
+.hero-cta { position: relative; display: inline-flex; min-height: 42px; align-items: center; gap: 14px; border-radius: 9px; padding: 0 15px; color: white; background: var(--blue); font-size: 11px; font-weight: 750; transition: background .18s, transform .18s; }
 .hero-cta:hover { transform: translateY(-2px); background: var(--blue-dark); }
-.hero-cta span { color: #dce8ff; font-size: 15px; transition: transform .25s ease; }
-.hero-cta:hover span { transform: translateX(5px); }
+.hero-cta .hero-santa-hat { position: absolute; z-index: 1; top: -14px; right: 10px; display: none; width: 30px; height: 24px; transform: rotate(15deg); pointer-events: none; }
+.hero-cta .hero-santa-hat svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px #173a732e); }
+.hero-cta .santa-hat-red { fill: #d83a46; }
+.hero-cta .santa-hat-trim, .hero-cta .santa-hat-pom { fill: #fff; }
+:root[data-season="winter"] .hero-cta .hero-santa-hat { display: block; }
+.hero-cta .hero-cta-arrow { color: #dce8ff; font-size: 15px; transition: transform .25s ease; }
+.hero-cta:hover .hero-cta-arrow { transform: translateX(5px); }
 .hero-footnote { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; color: #70819b; font-size: 10px; }
 .hero-footnote span { color: #5b8def; font-size: 14px; }
 .hero-art { position: relative; width: 100%; height: 285px; }

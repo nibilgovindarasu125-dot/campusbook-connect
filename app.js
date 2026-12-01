@@ -3,6 +3,7 @@ const STORAGE_KEY = "campus-shelf-books-v1";
 const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
 const WANTED_KEY = "campus-shelf-wanted-v1";
+const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v1";
 const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
 const STUDY_YEARS = ["1st Year", "2nd Year", "3rd Year", "Final Year"];
 
@@ -76,6 +77,9 @@ const sampleBooks = [
   { title: "Fundamentals of Electric Circuits", author: "Charles K. Alexander", subject: "Electrical Engineering", department: "Electrical", semester: "Year 2 · Semester 3", condition: "Fair", mode: "Free", price: "", note: "Older edition but useful for fundamentals.", donorName: "Sara Joseph", donorContact: "sara.joseph@campus.edu" },
   { title: "Indian Polity", author: "M. Laxmikanth", subject: "Political Science", department: "Humanities", semester: "Year 2 · Semester 4", condition: "Good", mode: "Lend", price: "", note: "Please return after your exam.", donorName: "Neil Kulkarni", donorContact: "neil.kulkarni@campus.edu" },
   { title: "Calculus: Early Transcendentals", author: "James Stewart", subject: "Mathematics", department: "Science", semester: "Year 1 · Semester 1", condition: "Good", mode: "Low-cost", price: 220, note: "Light highlighting in two chapters.", donorName: "Tara Bose", donorContact: "tara.bose@campus.edu" },
+  { id: "psgitech-sample-programming-c-v1", title: "Programming in C", author: "E. Balagurusamy", subject: "Computer Science", department: "Computer Science", semester: "Year 1 · Semester 1", condition: "Good", mode: "Low-cost", price: 180, note: "Well-kept copy with a few handwritten examples.", donorName: "Kavin Raj", donorContact: "kavin.raj@campus.edu", college: "psgitech" },
+  { id: "psgitech-sample-engineering-math-v1", title: "Higher Engineering Mathematics", author: "B. S. Grewal", subject: "Mathematics", department: "Engineering", semester: "Year 1 · Semester 1", condition: "Good", mode: "Free", price: "", note: "Clean copy, available for the semester.", donorName: "Asha Raman", donorContact: "asha.raman@campus.edu", college: "psgitech" },
+  { id: "psgitech-sample-basic-electrical-v1", title: "Basic Electrical Engineering", author: "D. P. Kothari", subject: "Electrical Engineering", department: "Electrical", semester: "Year 1 · Semester 2", condition: "Fair", mode: "Low-cost", price: 120, note: "Some highlighting; all chapters are intact.", donorName: "Sanjay Kumar", donorContact: "sanjay.kumar@campus.edu", college: "psgitech" },
 ];
 
 const sampleWantedPosts = [
@@ -91,7 +95,7 @@ const state = {
   view: "browse",
   editingId: null,
   activeRequestBookId: null,
-  filters: { query: "", department: "", year: "", college: "", condition: "" },
+  filters: { query: "", department: "", year: "", college: null, condition: "" },
 };
 
 const appView = document.getElementById("appView");
@@ -111,8 +115,8 @@ function makeId() {
 function seedBooks() {
   return sampleBooks.map((book, index) => ({
     ...book,
-    college: "Greenfield College",
-    id: makeId(),
+    college: book.college || "Greenfield College",
+    id: book.id || makeId(),
     status: index === 11 ? "Handed over" : index === 8 ? "Reserved" : "Available",
     requests: index === 8
       ? [{ id: makeId(), name: "Ananya Rao", contact: "ananya.rao@campus.edu", message: "Could I pick this up after class?", status: "Accepted", createdAt: new Date().toISOString() }]
@@ -141,6 +145,23 @@ function loadStorage() {
     state.books = seedBooks();
     saveBooks();
     showToast("Sample books were restored because saved data could not be read.", true);
+  }
+
+  try {
+    if (localStorage.getItem(PSGITECH_SEEDS_KEY) !== "complete") {
+      const existingIds = new Set(state.books.map((book) => book.id));
+      const missingBooks = seedBooks().filter(
+        (book) => book.college === "psgitech" && !existingIds.has(book.id),
+      );
+      let saved = true;
+      if (missingBooks.length) {
+        state.books.push(...missingBooks);
+        saved = saveBooks();
+      }
+      if (saved) localStorage.setItem(PSGITECH_SEEDS_KEY, "complete");
+    }
+  } catch {
+    showToast("Could not add the PSGiTech sample books in this browser.", true);
   }
 
   try {
@@ -453,15 +474,18 @@ function renderBrowse() {
   const available = state.books.filter((book) => book.status === "Available");
   const departments = [...new Set(available.map((book) => book.department))].sort();
   const colleges = [...new Set(available.map((book) => book.college || "Greenfield College"))].sort();
-  const preferredCollege = state.filters.college || state.identity.college;
+  const preferredCollege = state.filters.college ?? (
+    colleges.includes(state.identity.college) ? state.identity.college : ""
+  );
+  state.filters.college = preferredCollege;
   appView.innerHTML = `
     <div class="section-heading">
-      <div><h2>College book bar</h2><p>Buy or exchange course books only within ${preferredCollege ? escapeHtml(preferredCollege) : "your college community"}.</p></div>
+      <div><h2>College book bar</h2><p id="collegeScope">${preferredCollege ? `Buy or exchange course books only within ${escapeHtml(preferredCollege)}.` : "Browse books shared across all college communities."}</p></div>
       <span class="result-count" id="resultCount"></span>
     </div>
     <div class="filter-bar">
       <label class="filter-control search"><span class="search-mark" aria-hidden="true">⌕</span><span class="sr-only">Search title or author</span><input id="searchBooks" type="search" placeholder="Search title or author…" value="${escapeHtml(state.filters.query)}"></label>
-      <label class="filter-control"><span class="sr-only">Filter by college</span><select id="filterCollege"><option value="">All colleges</option>${colleges.map((item) => `<option ${preferredCollege === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
+      <label class="filter-control"><span class="sr-only">Filter by college</span><select id="filterCollege"><option ${preferredCollege ? "" : "selected"} value="">All colleges</option>${colleges.map((item) => `<option ${preferredCollege === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
       <label class="filter-control"><span class="sr-only">Filter by department</span><select id="filterDepartment"><option value="">All departments</option>${departments.map((item) => `<option ${state.filters.department === item ? "selected" : ""} value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("")}</select></label>
       <label class="filter-control"><span class="sr-only">Filter by study year</span><select id="filterYear"><option value="">All study years</option>${STUDY_YEARS.map((item) => `<option ${state.filters.year === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
       <label class="filter-control"><span class="sr-only">Filter by condition</span><select id="filterCondition"><option value="">Any condition</option>${["New", "Good", "Fair"].map((item) => `<option ${state.filters.condition === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
@@ -485,7 +509,7 @@ function filteredBooks() {
   return state.books.filter((book) => book.status === "Available")
     .filter((book) => !query || normalized(`${book.title} ${book.author}`).includes(query))
     .filter((book) => {
-      const college = state.filters.college || state.identity.college;
+      const college = state.filters.college ?? "";
       return !college || (book.college || "Greenfield College") === college;
     })
     .filter((book) => !state.filters.department || book.department === state.filters.department)
@@ -1001,7 +1025,15 @@ function handleAction(event) {
 function handleFilterEvent(event) {
   const target = event.target;
   if (target.id === "searchBooks") state.filters.query = target.value;
-  else if (target.id === "filterCollege") state.filters.college = target.value;
+  else if (target.id === "filterCollege") {
+    state.filters.college = target.value;
+    const scope = document.getElementById("collegeScope");
+    if (scope) {
+      scope.textContent = target.value
+        ? `Buy or exchange course books only within ${target.value}.`
+        : "Browse books shared across all college communities.";
+    }
+  }
   else if (target.id === "filterDepartment") state.filters.department = target.value;
   else if (target.id === "filterYear") state.filters.year = target.value;
   else if (target.id === "filterCondition") state.filters.condition = target.value;
@@ -1120,6 +1152,8 @@ function renderSeasonalEffects() {
     summer: { particle: "", count: 10 },
     autumn: { particle: "🍂", count: 12 },
   }[season];
+  const hero = document.querySelector(".hero");
+  hero?.querySelector(".season-lights")?.remove();
   const fragment = document.createDocumentFragment();
 
   for (let index = 0; index < seasonalContent.count; index += 1) {
@@ -1136,7 +1170,7 @@ function renderSeasonalEffects() {
     fragment.append(particle);
   }
 
-  if (season === "winter") {
+  if (season === "winter" && hero) {
     const lights = document.createElement("div");
     lights.className = "season-lights";
     for (let index = 0; index < 9; index += 1) {
@@ -1146,7 +1180,7 @@ function renderSeasonalEffects() {
       light.style.setProperty("--light-delay", `${index * 0.17}s`);
       lights.append(light);
     }
-    fragment.append(lights);
+    hero.prepend(lights);
   }
 
   effects.replaceChildren(fragment);
@@ -1162,7 +1196,7 @@ function init() {
     window.setTimeout(() => {
       bookIntro.classList.remove("is-opening");
       bookIntro.classList.add("is-closing");
-    }, 2400);
+    }, 2700);
   }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });
