@@ -14,10 +14,36 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 ## Run it
 
 - Open `index.html` directly in a modern browser, or use VS Code’s **Live Server** extension.
-- No packages, build step, backend, or login are needed.
-- Select 1st, 2nd, 3rd, or Final year, add your college and department, then save your profile. The profile is saved in this browser.
+- No packages or build step are needed. The student area is browser-only; the separate demo admin route uses a session login.
+- The app opens to one sign-in page with separate Junior and Senior forms. After sign-in, each role sees its own dashboard in the same web app.
 
-The app seeds 12 sample listings and three wanted posts on first load. All demo books, wanted posts, requests, identity, and meetup suggestions are stored in that browser’s `localStorage`; they are not shared with other devices.
+## Student demo logins
+
+| Role | Username | Password | Demo identity |
+| --- | --- | --- | --- |
+| Junior | `isha` | `isha123` | Isha Nair |
+| Junior | `aarav` | `aarav123` | Aarav Kulkarni |
+| Senior | `monish` | `monish123` | Monish |
+| Senior | `arjun` | `arjun123` | Arjun Menon |
+
+Use **Sign out** in the header to return to the sign-in page and switch roles.
+
+## Admin area
+
+- Open `#admin` on the app URL, for example `http://127.0.0.1:4173/#admin`.
+- Demo credentials: username `admin`, password `nibilgovind1`.
+- The admin route is separate from student navigation and does not appear in the normal interface.
+- The admin area can review and delete listings, wanted posts, and restore the sample data.
+- This remains a browser-only prototype: credentials and admin access are not server-side security.
+
+## Junior and senior roles
+
+- Juniors can browse and request books, then follow progress under **My requests**.
+- Seniors see incoming orders only for books matching their profile name and college, and can accept or decline requests, suggest a meetup, and mark a book handed over.
+- Requests are saved in browser storage and appear immediately in the same browser or across tabs. This prototype does not sync data across devices.
+- Monish has *Discrete Mathematics*, *Data Structures and Algorithms*, and *Database System Concepts* listed at Greenfield College.
+
+The app seeds 18 sample listings and three wanted posts on first load. All demo books, wanted posts, requests, identity, and meetup suggestions are stored in that browser’s `localStorage`; they are not shared with other devices.
 
 ## Reset sample data
 
@@ -31,11 +57,11 @@ localStorage.removeItem("campus-shelf-meetup-v1");
 location.reload();
 ```
 
-Reloading seeds the original 12 sample books again.
+Reloading seeds the current 18 sample books again.
 
 ## Prototype notes
 
-- This demo has no authentication or server-side persistence. Use test contact details.
+- Student credentials and data are browser-only; usernames and passwords are visible in the app code and are not secure authentication. There is no server-side persistence. Use test contact details.
 - Contact details on open wanted posts are visible to 3rd/final-year students and the requester. Do not enter real personal information.
 - The default meetup suggestion is “Library entrance, 4 PM” and can be changed on an accepted listing.
 - The stats banner estimates savings from books marked handed over; it is illustrative, not financial reporting.
@@ -43,10 +69,10 @@ Reloading seeds the original 12 sample books again.
 
 ## Suggested demo walkthrough
 
-1. Select 1st or 2nd year, save your college profile, and post a book on the Wanted board.
-2. Select 3rd or Final year to view the open request and contact the student.
-3. Sell or exchange a book from 3rd/final-year mode, switch to 1st/2nd year mode, and request it from the College bar.
-4. As the 3rd/final-year student, accept the request and mark the book handed over after the meetup.
+1. Sign in through the Junior form with `isha / isha123`, browse for *Discrete Mathematics*, and send a request.
+2. Sign out and use the Senior form with `monish / monish123`; the request appears in **Incoming orders**.
+3. Accept the request, then mark the book handed over.
+4. Sign back in as Isha and check **My requests** for the updated status.
 
 ## Ideas for a next version
 

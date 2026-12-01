@@ -4,8 +4,24 @@ const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
 const WANTED_KEY = "campus-shelf-wanted-v1";
 const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v1";
+const MONISH_DEMO_KEY = "campus-shelf-monish-samples-v3";
+const MONISH_DEMO_BOOK_IDS = new Set([
+  "demo-moinsh-book-v1",
+  "demo-monish-data-structures-v1",
+  "demo-monish-database-systems-v1",
+]);
+const ADMIN_SESSION_KEY = "campus-shelf-admin-session-v1";
+const STUDENT_SESSION_KEY = "campus-shelf-student-session-v1";
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "nibilgovind1";
 const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
 const STUDY_YEARS = ["1st Year", "2nd Year", "3rd Year", "Final Year"];
+const STUDENT_DEMO_ACCOUNTS = [
+  { username: "isha", password: "isha123", identity: { role: "junior", name: "Isha Nair", college: "Greenfield College", department: "Computer Science", year: "1st Year" } },
+  { username: "aarav", password: "aarav123", identity: { role: "junior", name: "Aarav Kulkarni", college: "Greenfield College", department: "Computer Science", year: "2nd Year" } },
+  { username: "monish", password: "monish123", identity: { role: "senior", name: "Monish", college: "Greenfield College", department: "Computer Science", year: "3rd Year" } },
+  { username: "arjun", password: "arjun123", identity: { role: "senior", name: "Arjun Menon", college: "Greenfield College", department: "Engineering", year: "3rd Year" } },
+];
 
 const syllabusSubjects = {
   "Computer Science": [
@@ -80,6 +96,9 @@ const sampleBooks = [
   { id: "psgitech-sample-programming-c-v1", title: "Programming in C", author: "E. Balagurusamy", subject: "Computer Science", department: "Computer Science", semester: "Year 1 · Semester 1", condition: "Good", mode: "Low-cost", price: 180, note: "Well-kept copy with a few handwritten examples.", donorName: "Kavin Raj", donorContact: "kavin.raj@campus.edu", college: "psgitech" },
   { id: "psgitech-sample-engineering-math-v1", title: "Higher Engineering Mathematics", author: "B. S. Grewal", subject: "Mathematics", department: "Engineering", semester: "Year 1 · Semester 1", condition: "Good", mode: "Free", price: "", note: "Clean copy, available for the semester.", donorName: "Asha Raman", donorContact: "asha.raman@campus.edu", college: "psgitech" },
   { id: "psgitech-sample-basic-electrical-v1", title: "Basic Electrical Engineering", author: "D. P. Kothari", subject: "Electrical Engineering", department: "Electrical", semester: "Year 1 · Semester 2", condition: "Fair", mode: "Low-cost", price: 120, note: "Some highlighting; all chapters are intact.", donorName: "Sanjay Kumar", donorContact: "sanjay.kumar@campus.edu", college: "psgitech" },
+  { id: "demo-moinsh-book-v1", title: "Discrete Mathematics", author: "Kenneth H. Rosen", subject: "Mathematics", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 200, note: "Clean copy, ready for the next student.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
+  { id: "demo-monish-data-structures-v1", title: "Data Structures and Algorithms", author: "Michael T. Goodrich", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 4", condition: "Good", mode: "Low-cost", price: 250, note: "Complete copy with light highlighting in a few chapters.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
+  { id: "demo-monish-database-systems-v1", title: "Database System Concepts", author: "Abraham Silberschatz", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 220, note: "Well-kept copy, available for pickup on campus.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
 ];
 
 const sampleWantedPosts = [
@@ -99,6 +118,7 @@ const state = {
 };
 
 const appView = document.getElementById("appView");
+const studentLogin = document.getElementById("studentLogin");
 const nav = document.getElementById("mainNav");
 const requestDialog = document.getElementById("requestDialog");
 const toast = document.getElementById("toast");
@@ -162,6 +182,30 @@ function loadStorage() {
     }
   } catch {
     showToast("Could not add the PSGiTech sample books in this browser.", true);
+  }
+
+  try {
+    if (localStorage.getItem(MONISH_DEMO_KEY) !== "complete") {
+      const existingIds = new Set(state.books.map((book) => book.id));
+      const missingBooks = seedBooks().filter((book) => MONISH_DEMO_BOOK_IDS.has(book.id)
+        && !existingIds.has(book.id));
+      let changed = false;
+      const existingDiscreteMath = state.books.find((book) => book.id === "demo-moinsh-book-v1");
+      if (existingDiscreteMath && (existingDiscreteMath.donorName !== "Monish"
+        || existingDiscreteMath.donorContact !== "monish@campus.edu")) {
+        existingDiscreteMath.donorName = "Monish";
+        existingDiscreteMath.donorContact = "monish@campus.edu";
+        changed = true;
+      }
+      if (missingBooks.length) {
+        state.books.push(...missingBooks);
+        changed = true;
+      }
+      const saved = !changed || saveBooks();
+      if (saved) localStorage.setItem(MONISH_DEMO_KEY, "complete");
+    }
+  } catch {
+    showToast("Could not add Monish’s demo books in this browser.", true);
   }
 
   try {
@@ -239,7 +283,13 @@ function normalized(value) {
 
 function getOwnedBooks() {
   const name = normalized(state.identity.name);
-  return name ? state.books.filter((book) => normalized(book.donorName) === name) : [];
+  const college = normalized(state.identity.college);
+  return name ? state.books.filter((book) => normalized(book.donorName) === name
+    && (!college || !book.college || normalized(book.college) === college)) : [];
+}
+
+function isCurrentSeniorOwner(book) {
+  return state.identity.role === "senior" && getOwnedBooks().some((ownedBook) => ownedBook.id === book?.id);
 }
 
 function getMyRequests() {
@@ -349,19 +399,15 @@ function celebrateHandover() {
 
 function visibleViews() {
   return state.identity.role === "senior"
-    ? [["browse", "College bar"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["donate", "Sell / exchange"], ["listings", "My listings"], ["requests", "My requests"]]
-    : [["browse", "College bar"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["requests", "My requests"]];
+    ? [["incoming", "Incoming orders"], ["browse", "Browse books"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["donate", "Sell / exchange"], ["listings", "My listings"], ["requests", "My requests"]]
+    : [["browse", "Browse books"], ["syllabus", "Syllabus guide"], ["wanted", "Wanted board"], ["requests", "My requests"]];
 }
 
 function renderNav() {
   nav.innerHTML = visibleViews().map(([key, label]) => `
     <button class="nav-tab ${state.view === key ? "active" : ""}" type="button" data-view="${key}" aria-current="${state.view === key ? "page" : "false"}">${label}</button>
   `).join("");
-  document.querySelectorAll(".role-button").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.role === state.identity.role));
-  });
-  document.getElementById("studentCollege").value = state.identity.college;
-  document.getElementById("studentName").value = state.identity.name;
+  document.getElementById("activeStudentInfo").textContent = `${state.identity.name} · ${state.identity.role === "senior" ? "Senior" : "Junior"}`;
 }
 
 function render() {
@@ -369,7 +415,8 @@ function render() {
   if (!availableViews.includes(state.view)) state.view = "browse";
   renderNav();
   renderStats();
-  if (state.view === "browse") renderBrowse();
+  if (state.identity.role === "senior" && state.view === "incoming") renderIncomingOrders();
+  else if (state.view === "browse") renderBrowse();
   else if (state.view === "syllabus") renderSyllabus();
   else if (state.view === "wanted") renderWantedBoard();
   else if (state.view === "donate") renderDonateForm();
@@ -381,6 +428,49 @@ function render() {
     appView.classList.add("view-enter");
   }
   setupScrollReveals();
+}
+
+function renderIncomingOrders() {
+  const incoming = getOwnedBooks().flatMap((book) => (book.requests || [])
+    .filter((request) => ["Pending", "Accepted"].includes(request.status))
+    .map((request) => ({ book, request })));
+  appView.innerHTML = `
+    <div class="role-page-heading">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> SENIOR DASHBOARD</p>
+        <h2>Incoming book orders</h2>
+        <p>Only requests for your books appear here. Accept an order, then mark the book handed over.</p>
+      </div>
+      <span class="result-count">${incoming.length} ${incoming.length === 1 ? "order" : "orders"}</span>
+    </div>
+    ${incoming.length ? `<div class="incoming-order-list">${incoming.map(({ book, request }) => `
+      <article class="incoming-order-card">
+        <div class="incoming-order-main">
+          <span class="subject-chip">${escapeHtml(book.subject || book.department)}</span>
+          <h3>${escapeHtml(book.title)}</h3>
+          <p>${escapeHtml(book.author)} · ${escapeHtml(book.college || "Greenfield College")}</p>
+          <div class="incoming-order-person">
+            <strong>${escapeHtml(request.name)}</strong>
+            <span>${contactLink(request.contact)}</span>
+          </div>
+          <p class="incoming-order-message">“${escapeHtml(request.message || "No message added.")}”</p>
+        </div>
+        <div class="incoming-order-actions ${request.status === "Accepted" ? "incoming-order-accepted" : ""}">
+          ${request.status === "Pending" ? `
+            <button class="button button-primary button-small" type="button" data-action="accept" data-book-id="${escapeHtml(book.id)}" data-request-id="${escapeHtml(request.id)}">Accept order</button>
+            <button class="button button-secondary button-small" type="button" data-action="decline" data-book-id="${escapeHtml(book.id)}" data-request-id="${escapeHtml(request.id)}">Decline</button>
+          ` : book.status === "Reserved" ? `
+            <span class="request-status accepted">Accepted</span>
+            <label class="incoming-meetup">Meetup
+              <input class="meetup-input" data-meetup="${escapeHtml(book.id)}" value="${escapeHtml(request.meetup || getMeetup())}" maxlength="80" aria-label="Meetup suggestion">
+            </label>
+            <button class="button button-primary button-small" type="button" data-action="handover" data-book-id="${escapeHtml(book.id)}">Mark handed over</button>
+          ` : `
+            <span class="request-status">Handed over</span>
+          `}
+        </div>
+      </article>`).join("")}</div>` : `<div class="empty-state"><div class="empty-icon" aria-hidden="true">✓</div><h3>No incoming orders</h3><p>When a junior requests a book, it will appear here.</p></div>`}
+  `;
 }
 
 function setupScrollReveals() {
@@ -757,6 +847,170 @@ function showToast(message, isError = false) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
+function isAdminRoute() {
+  return window.location.hash.toLowerCase() === "#admin";
+}
+
+function isAdminAuthenticated() {
+  return sessionStorage.getItem(ADMIN_SESSION_KEY) === "authenticated";
+}
+
+function getStudentAccount() {
+  const username = normalized(sessionStorage.getItem(STUDENT_SESSION_KEY));
+  return STUDENT_DEMO_ACCOUNTS.find((account) => account.username === username) || null;
+}
+
+function renderStudentLogin() {
+  document.body.classList.add("student-login-mode");
+  studentLogin.hidden = false;
+  studentLogin.innerHTML = `
+    <div class="student-login-wrap">
+      <a class="brand login-brand" href="#" aria-label="Campus Shelf home">
+        <span class="brand-mark" aria-hidden="true"><span>c</span><span>s</span></span>
+        <span class="brand-type">Campus<span class="brand-accent"> Shelf</span><small>BOOK EXCHANGE</small></span>
+      </a>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> ONE CAMPUS · TWO STUDENT SIGN-INS</p>
+      <h1 class="student-login-title">Welcome to Campus Shelf</h1>
+      <p class="student-login-copy">Choose your role and use its demo account to continue.</p>
+      <div class="student-login-grid">
+        <form class="student-login-card junior-login-card" id="juniorLoginForm" novalidate>
+          <span class="login-role-label">JUNIOR</span>
+          <h2>Junior sign in</h2>
+          <p>Browse books, request one, and follow your orders.</p>
+          <label class="field-label">Username
+            <input name="username" autocomplete="username" required>
+          </label>
+          <label class="field-label">Password
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="student-login-error" id="juniorLoginError" role="alert"></p>
+          <button class="button button-primary button-full" type="submit">Continue as junior <span aria-hidden="true">→</span></button>
+          <p class="demo-login-hint">Demo: <code>isha / isha123</code> · <code>aarav / aarav123</code></p>
+        </form>
+        <form class="student-login-card senior-login-card" id="seniorLoginForm" novalidate>
+          <span class="login-role-label">SENIOR</span>
+          <h2>Senior sign in</h2>
+          <p>Review incoming orders, share books, and arrange handovers.</p>
+          <label class="field-label">Username
+            <input name="username" autocomplete="username" required>
+          </label>
+          <label class="field-label">Password
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="student-login-error" id="seniorLoginError" role="alert"></p>
+          <button class="button button-primary button-full" type="submit">Continue as senior <span aria-hidden="true">→</span></button>
+          <p class="demo-login-hint">Demo: <code>monish / monish123</code> · <code>arjun / arjun123</code></p>
+        </form>
+      </div>
+      <p class="student-login-note">Demo sign-ins only: credentials are stored in this page’s code and are not secure accounts.</p>
+    </div>
+  `;
+}
+
+function renderForCurrentRoute() {
+  if (isAdminRoute()) {
+    studentLogin.hidden = true;
+    document.body.classList.remove("student-login-mode");
+    renderAdmin();
+  } else {
+    document.body.classList.remove("admin-mode", "junior-mode", "senior-mode");
+    const account = getStudentAccount();
+    if (!account) {
+      renderStudentLogin();
+      return;
+    }
+    studentLogin.hidden = true;
+    document.body.classList.remove("student-login-mode");
+    state.identity = { ...account.identity };
+    state.filters.college = account.identity.college;
+    render();
+  }
+}
+
+function renderAdminLogin() {
+  appView.innerHTML = `
+    <div class="admin-login-wrap">
+      <form class="admin-login-card" id="adminLoginForm" novalidate>
+        <div class="admin-login-mark" aria-hidden="true">CS</div>
+        <p class="eyebrow">CAMPUS SHELF CONTROL</p>
+        <h2>Admin sign in</h2>
+        <p class="admin-login-copy">Restricted administration area.</p>
+        <label class="field-label">Username
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label class="field-label">Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="adminLoginError" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+    </div>
+  `;
+}
+
+function renderAdmin() {
+  studentLogin.hidden = true;
+  document.body.classList.remove("student-login-mode");
+  document.body.classList.remove("junior-mode", "senior-mode");
+  document.body.classList.add("admin-mode");
+  document.getElementById("bookIntro")?.classList.add("is-closing");
+  if (!isAdminAuthenticated()) {
+    renderAdminLogin();
+    return;
+  }
+
+  const requestCount = state.books.reduce((total, book) => total + (book.requests || []).length, 0);
+  const handedOver = state.books.filter((book) => book.status === "Handed over").length;
+  appView.innerHTML = `
+    <div class="admin-shell">
+      <div class="admin-header">
+        <div><p class="eyebrow">RESTRICTED AREA</p><h1>Campus administration</h1></div>
+        <button class="button button-secondary" type="button" data-action="admin-logout">Sign out</button>
+      </div>
+      <section class="admin-stats" aria-label="Administration stats">
+        <article><strong>${state.books.length}</strong><span>Book listings</span></article>
+        <article><strong>${state.wanted.length}</strong><span>Wanted posts</span></article>
+        <article><strong>${requestCount}</strong><span>Book requests</span></article>
+        <article><strong>${handedOver}</strong><span>Handovers</span></article>
+      </section>
+      <section class="admin-panel">
+        <div class="admin-panel-heading"><div><h2>All listings</h2><p>Moderate every book saved in this browser.</p></div></div>
+        ${state.books.length ? `
+          <div class="admin-table-wrap"><table class="admin-table">
+            <thead><tr><th>Book</th><th>College</th><th>Donor</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>${state.books.map((book) => `
+              <tr>
+                <td><strong>${escapeHtml(book.title)}</strong><span>${escapeHtml(book.author)}</span></td>
+                <td>${escapeHtml(book.college || "Greenfield College")}</td>
+                <td>${escapeHtml(book.donorName)}</td>
+                <td>${statusPill(book.status)}</td>
+                <td><button class="button button-danger button-small" type="button" data-action="admin-delete-book" data-book-id="${escapeHtml(book.id)}">Delete</button></td>
+              </tr>`).join("")}</tbody>
+          </table></div>` : `<div class="empty-state"><h3>No listings</h3><p>There are no books in local storage.</p></div>`}
+      </section>
+      <section class="admin-panel">
+        <div class="admin-panel-heading"><div><h2>Wanted board</h2><p>Review all wanted-book posts.</p></div></div>
+        ${state.wanted.length ? `
+          <div class="admin-table-wrap"><table class="admin-table">
+            <thead><tr><th>Wanted book</th><th>College</th><th>Requester</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>${state.wanted.map((post) => `
+              <tr>
+                <td><strong>${escapeHtml(post.title)}</strong><span>${escapeHtml(post.author || "Author not specified")}</span></td>
+                <td>${escapeHtml(post.college || "Greenfield College")}</td>
+                <td>${escapeHtml(post.requesterName)}</td>
+                <td>${statusPill(post.status)}</td>
+                <td><button class="button button-danger button-small" type="button" data-action="admin-delete-wanted" data-wanted-id="${escapeHtml(post.id)}">Delete</button></td>
+              </tr>`).join("")}</tbody>
+          </table></div>` : `<div class="empty-state"><h3>No wanted posts</h3><p>There are no wanted-book requests.</p></div>`}
+      </section>
+      <section class="admin-danger-zone">
+        <div><h2>Demo data</h2><p>Restore the original sample books and wanted posts.</p></div>
+        <button class="button button-danger" type="button" data-action="admin-reset-demo">Reset sample data</button>
+      </section>
+    </div>
+  `;
+}
+
 function contactLooksValid(value) {
   const contact = String(value || "").trim();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return true;
@@ -875,8 +1129,7 @@ function openRequestDialog(bookId) {
     return;
   }
   if (!state.identity.name.trim()) {
-    showToast("Add your name first so the donor knows who’s requesting.", true);
-    document.getElementById("studentName").focus();
+    showToast("Sign in with a student demo account before requesting a book.", true);
     return;
   }
   state.activeRequestBookId = bookId;
@@ -919,12 +1172,16 @@ function handleRequestSubmit(form) {
   if (!saveBooks()) return;
   requestDialog.close();
   state.view = "requests";
-  showToast("Request sent. The donor will see it in My listings.");
+  showToast("Request sent. The senior will see it in Incoming orders.");
   render();
 }
 
 function handleAccept(bookId, requestId) {
   const book = state.books.find((item) => item.id === bookId);
+  if (!isCurrentSeniorOwner(book)) {
+    showToast("Only the senior who listed this book can accept its requests.", true);
+    return;
+  }
   if (!book || book.status !== "Available") {
     showToast("Another request has already reserved this book.", true);
     render();
@@ -977,6 +1234,10 @@ function handleAction(event) {
   } else if (action === "accept") handleAccept(bookId, requestId);
   else if (action === "decline") {
     const book = state.books.find((item) => item.id === bookId);
+    if (!isCurrentSeniorOwner(book)) {
+      showToast("Only the senior who listed this book can decline its requests.", true);
+      return;
+    }
     const request = book?.requests.find((item) => item.id === requestId && item.status === "Pending");
     if (request) {
       request.status = "Declined";
@@ -986,6 +1247,10 @@ function handleAction(event) {
     }
   } else if (action === "handover") {
     const book = state.books.find((item) => item.id === bookId);
+    if (!isCurrentSeniorOwner(book)) {
+      showToast("Only the senior who listed this book can mark it handed over.", true);
+      return;
+    }
     if (book?.status === "Reserved" && book.requests.some((item) => item.status === "Accepted")) {
       const input = document.querySelector(`[data-meetup="${CSS.escape(bookId)}"]`);
       if (input?.value.trim()) {
@@ -1043,20 +1308,38 @@ function handleFilterEvent(event) {
 
 function handleSubmit(event) {
   const form = event.target;
-  if (form.id === "identityForm") {
+  if (form.id === "juniorLoginForm" || form.id === "seniorLoginForm") {
     event.preventDefault();
-    const name = document.getElementById("studentName").value.trim();
-    const college = document.getElementById("studentCollege").value.trim();
-    if (!name || !college) {
-      showToast("Add your college and name.", true);
+    const role = form.id === "seniorLoginForm" ? "senior" : "junior";
+    const data = new FormData(form);
+    const username = normalized(data.get("username"));
+    const password = String(data.get("password") || "");
+    const account = STUDENT_DEMO_ACCOUNTS.find((item) => item.username === username
+      && item.password === password && item.identity.role === role);
+    const error = document.getElementById(`${role}LoginError`);
+    if (!account) {
+      error.textContent = `That username or password does not match a ${role} demo account.`;
       return;
     }
-    state.identity.name = name;
-    state.identity.college = college;
-    state.filters.college = college;
+    sessionStorage.setItem(STUDENT_SESSION_KEY, account.username);
+    state.identity = { ...account.identity };
+    state.filters.college = account.identity.college;
+    state.view = role === "senior" ? "incoming" : "browse";
+    state.editingId = null;
     saveIdentity();
-    showToast("Student profile saved for this browser.");
-    render();
+    renderForCurrentRoute();
+  } else if (form.id === "adminLoginForm") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const username = String(data.get("username") || "").trim();
+    const password = String(data.get("password") || "");
+    const error = document.getElementById("adminLoginError");
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      error.textContent = "Incorrect username or password.";
+      return;
+    }
+    sessionStorage.setItem(ADMIN_SESSION_KEY, "authenticated");
+    renderAdmin();
   } else if (form.id === "bookForm") {
     event.preventDefault();
     handleBookSubmit(form);
@@ -1070,13 +1353,57 @@ function handleSubmit(event) {
 }
 
 function handleClick(event) {
-  const roleButton = event.target.closest("[data-role]");
-  if (roleButton) {
-    state.identity.role = roleButton.dataset.role;
-    saveIdentity();
-    render();
+  if (isAdminRoute()) {
+    const adminAction = event.target.closest("[data-action]");
+    if (adminAction) {
+      const action = adminAction.dataset.action;
+      if (action === "admin-logout") {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        renderAdmin();
+        return;
+      }
+      if (action === "admin-delete-book") {
+        const book = state.books.find((item) => item.id === adminAction.dataset.bookId);
+        if (book && window.confirm(`Delete “${book.title}” as an administrator?`)) {
+          state.books = state.books.filter((item) => item.id !== book.id);
+          saveBooks();
+          showToast("Listing deleted.");
+          renderAdmin();
+        }
+        return;
+      }
+      if (action === "admin-delete-wanted") {
+        const post = state.wanted.find((item) => item.id === adminAction.dataset.wantedId);
+        if (post && window.confirm(`Delete the wanted post “${post.title}”?`)) {
+          state.wanted = state.wanted.filter((item) => item.id !== post.id);
+          saveWanted();
+          showToast("Wanted post deleted.");
+          renderAdmin();
+        }
+        return;
+      }
+      if (action === "admin-reset-demo") {
+        if (!window.confirm("Reset all books and wanted posts to the original sample data?")) return;
+        state.books = seedBooks();
+        state.wanted = seedWantedPosts();
+        saveBooks();
+        saveWanted();
+        localStorage.setItem(PSGITECH_SEEDS_KEY, "complete");
+        localStorage.setItem(MONISH_DEMO_KEY, "complete");
+        showToast("Demo data restored.");
+        renderAdmin();
+        return;
+      }
+    }
+  }
+
+  if (event.target.closest("[data-action='student-logout']")) {
+    sessionStorage.removeItem(STUDENT_SESSION_KEY);
+    state.view = "browse";
+    renderForCurrentRoute();
     return;
   }
+
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) {
     event.preventDefault();
@@ -1191,12 +1518,14 @@ function init() {
   loadWanted();
   renderSeasonalEffects();
   const bookIntro = document.getElementById("bookIntro");
-  if (bookIntro && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  if (bookIntro && isAdminRoute()) {
+    bookIntro.classList.add("is-closing");
+  } else if (bookIntro && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     bookIntro.classList.add("is-opening");
     window.setTimeout(() => {
       bookIntro.classList.remove("is-opening");
       bookIntro.classList.add("is-closing");
-    }, 2700);
+    }, 2900);
   }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });
@@ -1210,17 +1539,25 @@ function init() {
   document.addEventListener("click", (event) => {
     if (event.target === requestDialog) requestDialog.close();
   });
+  window.addEventListener("hashchange", () => {
+    renderForCurrentRoute();
+  });
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY || event.key === IDENTITY_KEY) {
       loadStorage();
-      render();
+      isAdminRoute() ? renderAdmin() : renderForCurrentRoute();
     }
     if (event.key === WANTED_KEY) {
       loadWanted();
-      render();
+      isAdminRoute() ? renderAdmin() : renderForCurrentRoute();
     }
   });
-  render();
+  if (isAdminRoute()) renderAdmin();
+  else {
+    const account = getStudentAccount();
+    if (account) state.view = account.identity.role === "senior" ? "incoming" : "browse";
+    renderForCurrentRoute();
+  }
 }
 
 init();

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f6f9ff">
     <meta name="description" content="Pass your textbooks forward with your campus community.">
     <title>Campus Shelf — College Book Exchange</title>
-    <link rel="stylesheet" href="styles.css?v=4">
-    <script src="app.js?v=6" defer></script>
+    <link rel="stylesheet" href="styles.css?v=13">
+    <script src="app.js?v=20" defer></script>
   </head>
   <body>
     <div class="book-intro" id="bookIntro" aria-hidden="true">
@@ -42,19 +42,12 @@
         <span class="brand-type">Campus<span class="brand-accent"> Shelf</span><small>BOOK EXCHANGE</small></span>
       </a>
       <div class="identity-panel">
-        <div class="role-switch" role="group" aria-label="Choose your role">
-          <button type="button" class="role-button" data-role="senior" aria-pressed="false">I’m a senior</button>
-          <button type="button" class="role-button" data-role="junior" aria-pressed="true">I’m a junior</button>
-        </div>
-        <form id="identityForm" class="identity-form">
-          <label class="sr-only" for="studentCollege">College</label>
-          <input id="studentCollege" name="studentCollege" maxlength="80" placeholder="Your college" required>
-          <label class="sr-only" for="studentName">Your name</label>
-          <input id="studentName" name="studentName" maxlength="60" placeholder="Your name" autocomplete="given-name" required>
-          <button class="identity-save" type="submit">Save profile</button>
-        </form>
+        <span class="active-student-info" id="activeStudentInfo"></span>
+        <button class="identity-save" type="button" data-action="student-logout">Sign out</button>
       </div>
     </header>
+
+    <main id="studentLogin" class="student-login" hidden></main>
 
     <main class="page-shell">
       <section class="hero">
