@@ -358,7 +358,7 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #91b5fa; outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
-.site-header { position: relative; z-index: 10; display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e5ecf7; padding: 10px max(24px, calc((100% - 1180px) / 2)); background: #fff; }
+.site-header { position: relative; z-index: 10; display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e5ecf7; padding: 10px max(24px, calc((100% - 1320px) / 2)); background: #fff; }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); }
 .brand-mark { display: grid; width: 38px; height: 38px; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; border-radius: 12px; color: #fff; background: var(--blue); font: 750 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .brand-mark span:first-child { transform: translate(2px, -2px); }.brand-mark span:last-child { transform: translate(-2px, 2px); color: #dbeafe; }
@@ -378,7 +378,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .syllabus-card h4 { margin: 7px 0 5px; color: #243a61; font-size: 13px; }
 .syllabus-card p { margin: 0; color: #71819a; font-size: 11px; line-height: 1.5; }
 
-.page-shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+.page-shell { width: min(1320px, calc(100% - 48px)); margin: 0 auto; }
 .hero { position: relative; display: grid; min-height: 330px; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); align-items: center; overflow: hidden; margin-top: 26px; border: 1px solid #e0eafb; border-radius: 22px; padding: 38px 48px; color: var(--ink); background: linear-gradient(112deg, #edf4ff 0%, #f7faff 60%, #edf5ff 100%); background-size: 180% 180%; animation: hero-gradient 20s ease-in-out infinite alternate; }
 .hero::before { position: absolute; top: -165px; left: 47%; width: 390px; height: 390px; border: 1px solid #2563eb12; border-radius: 50%; content: ""; pointer-events: none; }
 .hero::after { position: absolute; right: 3%; bottom: -36px; width: 150px; height: 150px; border: 1px solid #5b8def16; border-radius: 50%; content: ""; box-shadow: 0 0 60px #88aef515; animation: sun-breathe 7s ease-in-out infinite alternate; pointer-events: none; }
@@ -808,7 +808,7 @@ body {
   display: none;
 }
 .admin-mode .page-shell {
-  width: min(1180px, calc(100% - 32px));
+  width: min(1320px, calc(100% - 32px));
   min-height: calc(100vh - 40px);
   padding: 20px 0 48px;
 }
@@ -951,7 +951,7 @@ body {
   display: none !important;
 }
 .student-login-wrap {
-  width: min(940px, 100%);
+  width: min(1080px, 100%);
   margin: 0 auto;
   border: 1px solid rgba(255,255,255,.62);
   border-radius: 24px;
