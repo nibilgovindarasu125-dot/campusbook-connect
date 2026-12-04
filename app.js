@@ -12,6 +12,7 @@ const MONISH_DEMO_BOOK_IDS = new Set([
 ]);
 const ADMIN_SESSION_KEY = "campus-shelf-admin-session-v1";
 const STUDENT_SESSION_KEY = "campus-shelf-student-session-v1";
+const STUDENT_ACCOUNTS_KEY = "campus-shelf-student-accounts-v1";
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "nibilgovind1";
 const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
@@ -872,7 +873,9 @@ function showToast(message, isError = false) {
 }
 
 function isAdminRoute() {
-  return window.location.hash.toLowerCase() === "#admin";
+  return window.location.hash.toLowerCase() === "#admin"
+    || window.location.pathname.toLowerCase().replace(/\/$/, "") === "/admin"
+    || window.location.pathname.toLowerCase().endsWith("/admin.html");
 }
 
 function isAdminAuthenticated() {
@@ -881,7 +884,26 @@ function isAdminAuthenticated() {
 
 function getStudentAccount() {
   const username = normalized(sessionStorage.getItem(STUDENT_SESSION_KEY));
-  return STUDENT_DEMO_ACCOUNTS.find((account) => account.username === username) || null;
+  const customAccounts = getStudentAccounts();
+  return [...STUDENT_DEMO_ACCOUNTS, ...customAccounts].find((account) => account.username === username) || null;
+}
+
+function getStudentAccounts() {
+  try {
+    const accounts = JSON.parse(localStorage.getItem(STUDENT_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(accounts) ? accounts : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStudentAccounts(accounts) {
+  try {
+    localStorage.setItem(STUDENT_ACCOUNTS_KEY, JSON.stringify(accounts));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function renderStudentLogin() {
@@ -893,40 +915,89 @@ function renderStudentLogin() {
         <span class="brand-mark" aria-hidden="true"><span>c</span><span>s</span></span>
         <span class="brand-type">Campus<span class="brand-accent"> Shelf</span><small>BOOK EXCHANGE</small></span>
       </a>
-      <p class="eyebrow"><span class="eyebrow-dot"></span> ONE CAMPUS · TWO STUDENT SIGN-INS</p>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> ONE CAMPUS · TWO STUDENT ROLES</p>
       <h1 class="student-login-title">Welcome to Campus Shelf</h1>
-      <p class="student-login-copy">Choose your role and use its demo account to continue.</p>
-      <div class="student-login-grid">
-        <form class="student-login-card junior-login-card" id="juniorLoginForm" novalidate>
-          <span class="login-role-label">JUNIOR</span>
-          <h2>Junior sign in</h2>
-          <p>Browse books, request one, and follow your orders.</p>
-          <label class="field-label">Username
-            <input name="username" autocomplete="username" required>
-          </label>
-          <label class="field-label">Password
-            <input name="password" type="password" autocomplete="current-password" required>
-          </label>
-          <p class="student-login-error" id="juniorLoginError" role="alert"></p>
-          <button class="button button-primary button-full" type="submit">Continue as junior <span aria-hidden="true">→</span></button>
-          <p class="demo-login-hint">Demo: <code>dharun / dharun123</code> · <code>harish / harish123</code></p>
-        </form>
-        <form class="student-login-card senior-login-card" id="seniorLoginForm" novalidate>
-          <span class="login-role-label">SENIOR</span>
-          <h2>Senior sign in</h2>
-          <p>Review incoming orders, share books, and arrange handovers.</p>
-          <label class="field-label">Username
-            <input name="username" autocomplete="username" required>
-          </label>
-          <label class="field-label">Password
-            <input name="password" type="password" autocomplete="current-password" required>
-          </label>
-          <p class="student-login-error" id="seniorLoginError" role="alert"></p>
-          <button class="button button-primary button-full" type="submit">Continue as senior <span aria-hidden="true">→</span></button>
-          <p class="demo-login-hint">Demo: <code>monish / monish123</code> · <code>arjun / arjun123</code></p>
+      <p class="student-login-copy">Sign in to your account or create a new student account.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Account options">
+        <button type="button" class="auth-tab active" data-auth-mode="signin" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="false">Sign up</button>
+      </div>
+      <div class="auth-view active" data-auth-view="signin">
+        <div class="student-login-grid">
+          <form class="student-login-card junior-login-card" id="juniorLoginForm" novalidate>
+            <span class="login-role-label">JUNIOR</span>
+            <h2>Junior sign in</h2>
+            <p>Browse books, request one, and follow your orders.</p>
+            <label class="field-label">Username
+              <input name="username" autocomplete="username" required>
+            </label>
+            <label class="field-label">Password
+              <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <p class="student-login-error" id="juniorLoginError" role="alert"></p>
+            <button class="button button-primary button-full" type="submit">Continue as junior <span aria-hidden="true">→</span></button>
+            <p class="demo-login-hint">Demo: <code>dharun / dharun123</code> · <code>harish / harish123</code></p>
+          </form>
+          <form class="student-login-card senior-login-card" id="seniorLoginForm" novalidate>
+            <span class="login-role-label">SENIOR</span>
+            <h2>Senior sign in</h2>
+            <p>Review incoming orders, share books, and arrange handovers.</p>
+            <label class="field-label">Username
+              <input name="username" autocomplete="username" required>
+            </label>
+            <label class="field-label">Password
+              <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <p class="student-login-error" id="seniorLoginError" role="alert"></p>
+            <button class="button button-primary button-full" type="submit">Continue as senior <span aria-hidden="true">→</span></button>
+            <p class="demo-login-hint">Demo: <code>monish / monish123</code> · <code>arjun / arjun123</code></p>
+          </form>
+        </div>
+      </div>
+      <div class="auth-view" data-auth-view="signup" hidden>
+        <form class="signup-card" id="studentSignupForm" novalidate>
+          <div class="signup-heading">
+            <div>
+              <span class="login-role-label">NEW ACCOUNT</span>
+              <h2>Create your student profile</h2>
+            </div>
+            <p>Accounts are saved only in this browser.</p>
+          </div>
+          <div class="signup-grid">
+            <label class="field-label">Full name
+              <input name="name" autocomplete="name" maxlength="60" required>
+            </label>
+            <label class="field-label">Username
+              <input name="username" autocomplete="username" maxlength="40" required>
+            </label>
+            <label class="field-label">Password
+              <input name="password" type="password" autocomplete="new-password" minlength="6" required>
+            </label>
+            <label class="field-label">College
+              <input name="college" maxlength="80" required placeholder="Your college name">
+            </label>
+            <label class="field-label">Role
+              <select name="role" required>
+                <option value="junior">Junior</option>
+                <option value="senior">Senior</option>
+              </select>
+            </label>
+            <label class="field-label">Department
+              <select name="department" required>
+                ${DEPARTMENTS.map((department) => `<option value="${department}">${department}</option>`).join("")}
+              </select>
+            </label>
+            <label class="field-label">Study year
+              <select name="year" required>
+                ${STUDY_YEARS.map((year) => `<option value="${year}">${year}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+          <p class="student-login-error" id="signupError" role="alert"></p>
+          <button class="button button-primary signup-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
         </form>
       </div>
-      <p class="student-login-note">Demo sign-ins only: credentials are stored in this page’s code and are not secure accounts.</p>
+      <p class="student-login-note">Demo accounts and browser-created accounts are for this prototype only.</p>
     </div>
   `;
 }
@@ -1338,11 +1409,11 @@ function handleSubmit(event) {
     const data = new FormData(form);
     const username = normalized(data.get("username"));
     const password = String(data.get("password") || "");
-    const account = STUDENT_DEMO_ACCOUNTS.find((item) => item.username === username
+    const account = [...STUDENT_DEMO_ACCOUNTS, ...getStudentAccounts()].find((item) => item.username === username
       && item.password === password && item.identity.role === role);
     const error = document.getElementById(`${role}LoginError`);
     if (!account) {
-      error.textContent = `That username or password does not match a ${role} demo account.`;
+      error.textContent = `That username or password does not match a ${role} account.`;
       return;
     }
     sessionStorage.setItem(STUDENT_SESSION_KEY, account.username);
@@ -1351,6 +1422,50 @@ function handleSubmit(event) {
     state.view = role === "senior" ? "incoming" : "browse";
     state.editingId = null;
     saveIdentity();
+    renderForCurrentRoute();
+  } else if (form.id === "studentSignupForm") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const username = normalized(data.get("username"));
+    const password = String(data.get("password") || "");
+    const college = String(data.get("college") || "").trim();
+    const role = String(data.get("role") || "junior");
+    const department = String(data.get("department") || "Other");
+    const year = String(data.get("year") || "1st Year");
+    const error = document.getElementById("signupError");
+
+    if (!name || !username || !password || !college) {
+      error.textContent = "Please complete all fields.";
+      return;
+    }
+    if (password.length < 6) {
+      error.textContent = "Password must be at least 6 characters.";
+      return;
+    }
+    if ([...STUDENT_DEMO_ACCOUNTS, ...getStudentAccounts()].some((account) => account.username === username)) {
+      error.textContent = "That username is already in use.";
+      return;
+    }
+
+    const account = {
+      username,
+      password,
+      identity: { role, name, college, department, year },
+    };
+    const accounts = getStudentAccounts();
+    accounts.push(account);
+    if (!saveStudentAccounts(accounts)) {
+      error.textContent = "Could not save this account in your browser.";
+      return;
+    }
+    sessionStorage.setItem(STUDENT_SESSION_KEY, username);
+    state.identity = { ...account.identity };
+    state.filters.college = college;
+    state.view = role === "senior" ? "incoming" : "browse";
+    state.editingId = null;
+    saveIdentity();
+    showToast("Account created. Welcome to Campus Shelf.");
     renderForCurrentRoute();
   } else if (form.id === "adminLoginForm") {
     event.preventDefault();
@@ -1377,6 +1492,22 @@ function handleSubmit(event) {
 }
 
 function handleClick(event) {
+  const authTab = event.target.closest("[data-auth-mode]");
+  if (authTab) {
+    const mode = authTab.dataset.authMode;
+    document.querySelectorAll("[data-auth-mode]").forEach((tab) => {
+      const active = tab.dataset.authMode === mode;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll("[data-auth-view]").forEach((view) => {
+      const active = view.dataset.authView === mode;
+      view.classList.toggle("active", active);
+      view.hidden = !active;
+    });
+    return;
+  }
+
   if (isAdminRoute()) {
     const adminAction = event.target.closest("[data-action]");
     if (adminAction) {
@@ -1542,14 +1673,27 @@ function init() {
   loadWanted();
   renderSeasonalEffects();
   const bookIntro = document.getElementById("bookIntro");
+  const appShell = document.getElementById("appShell");
   if (bookIntro && isAdminRoute()) {
     bookIntro.classList.add("is-closing");
   } else if (bookIntro && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    appShell?.classList.add("app-hidden");
     bookIntro.classList.add("is-opening");
     window.setTimeout(() => {
+      const featuredBook = bookIntro.querySelector(".intro-feature-book");
+      if (appShell && featuredBook) {
+        const bounds = featuredBook.getBoundingClientRect();
+        appShell.style.setProperty("--book-reveal-x", `${bounds.left + bounds.width / 2}px`);
+        appShell.style.setProperty("--book-reveal-y", `${bounds.top + bounds.height / 2}px`);
+      }
+      appShell?.classList.remove("app-hidden");
+      appShell?.classList.add("app-emerging");
+    }, 2000);
+    window.setTimeout(() => {
+      appShell?.classList.remove("app-emerging");
       bookIntro.classList.remove("is-opening");
       bookIntro.classList.add("is-closing");
-    }, 2600);
+    }, 3000);
   }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });

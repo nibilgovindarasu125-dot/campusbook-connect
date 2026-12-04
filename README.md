@@ -9,7 +9,7 @@ A browser-only campus textbook exchange prototype. Students can browse and reque
 - Request a book, accept or decline requests, suggest a meetup, and confirm handoff.
 - Post wanted books as a junior; seniors can contact the requester, who can mark the request found or remove it.
 - Dashboard stats for completed handoffs, book requests, and estimated savings.
-- A cinematic bookshelf intro: a featured book slides free, opens centered to reveal a two-page spread, turns a page, then fades into the app as the spread finishes opening. Also includes scroll reveals, layered hero parallax, interactive book-card tilt and cover shine, animated stats, seasonal effects, and a handoff celebration; honors reduced-motion preferences.
+- A cinematic bookshelf intro: a featured book slides free, opens at center, and reveals the app as its page turns. Also includes scroll reveals, layered hero parallax, interactive book-card tilt and cover shine, animated stats, seasonal effects, and a handoff celebration; honors reduced-motion preferences.
 
 ## Run it
 
@@ -30,7 +30,8 @@ Use **Sign out** in the header to return to the sign-in page and switch roles.
 
 ## Admin area
 
-- Open `#admin` on the app URL, for example `http://127.0.0.1:4173/#admin`.
+- Open the separate admin web page at `/admin`, for example `http://127.0.0.1:4173/admin`.
+- The direct file route is `/admin.html`; `#admin` is also supported for the legacy route.
 - Demo credentials: username `admin`, password `nibilgovind1`.
 - The admin route is separate from student navigation and does not appear in the normal interface.
 - The admin area can review and delete listings, wanted posts, and restore the sample data.
