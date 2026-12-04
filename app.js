@@ -1688,12 +1688,12 @@ function init() {
       }
       appShell?.classList.remove("app-hidden");
       appShell?.classList.add("app-emerging");
-    }, 3150);
+    }, 2000);
     window.setTimeout(() => {
       appShell?.classList.remove("app-emerging");
       bookIntro.classList.remove("is-opening");
       bookIntro.classList.add("is-closing");
-    }, 4350);
+    }, 3000);
   }
   window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
   window.addEventListener("resize", scheduleScrollProgress, { passive: true });
