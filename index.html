@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f6f9ff">
     <meta name="description" content="Pass your textbooks forward with your campus community.">
     <title>Campus Shelf — College Book Exchange</title>
-    <link rel="stylesheet" href="styles.css?v=35">
-    <script src="app.js?v=34" defer></script>
+    <link rel="stylesheet" href="styles.css?v=36">
+    <script src="app.js?v=36" defer></script>
   </head>
   <body>
     <div class="book-intro" id="bookIntro" aria-hidden="true">
@@ -115,7 +115,7 @@
         <h2>Request this book</h2>
         <p class="dialog-book-title" id="requestBookTitle"></p>
         <input type="hidden" name="bookId">
-        <label class="field-label">Your name<input name="name" maxlength="60" required autocomplete="name"></label>
+        <label class="field-label">Your name<input name="name" maxlength="60" required autocomplete="name" readonly></label>
         <label class="field-label">Email or phone<input name="contact" maxlength="120" required autocomplete="email" placeholder="How can the donor reach you?"></label>
         <label class="field-label">A short message<textarea name="message" maxlength="240" rows="3" placeholder="Tell them when you’d like to pick it up."></textarea></label>
         <p class="form-error" id="requestError" role="alert"></p>

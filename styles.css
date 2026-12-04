@@ -903,6 +903,10 @@ body {
 
 .water-ripple-host {
   position: relative;
+}
+
+.water-ripple-host,
+.water-ripple-host-positioned {
   isolation: isolate;
   overflow: hidden;
 }

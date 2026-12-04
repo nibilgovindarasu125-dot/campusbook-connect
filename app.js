@@ -641,10 +641,10 @@ function renderWantedBoard() {
       <div class="form-grid">
         <label class="field-label wide">Book you need<input name="title" maxlength="120" required placeholder="e.g. Data Structures Using C"></label>
         <label class="field-label">Author <span class="field-help">Optional</span><input name="author" maxlength="100" placeholder="Author name"></label>
-        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(state.identity.college)}" placeholder="Your college"></label>
+        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(state.identity.college)}" placeholder="Your college" readonly></label>
         <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${DEPARTMENTS.map((item) => `<option ${state.identity.department === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
         <label class="field-label">Study year<select name="semester" required><option value="">Choose study year</option>${STUDY_YEARS.map((item) => `<option ${state.identity.year === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
-        <label class="field-label">Your name<input name="requesterName" maxlength="60" required value="${escapeHtml(state.identity.name)}" placeholder="Name students will see"></label>
+        <label class="field-label">Your name<input name="requesterName" maxlength="60" required value="${escapeHtml(state.identity.name)}" placeholder="Name students will see" readonly></label>
         <label class="field-label">Your contact<input name="contact" maxlength="120" required placeholder="Email or phone"></label>
         <label class="field-label wide">A note for students<textarea name="note" maxlength="200" rows="2" placeholder="Condition, edition, or when you need it…"></textarea></label>
       </div>
@@ -755,13 +755,13 @@ function renderDonateForm(book = null) {
         <label class="field-label wide">Book title<input name="title" maxlength="120" required value="${escapeHtml(current.title)}" placeholder="e.g. Engineering Mathematics"></label>
         <label class="field-label">Author<input name="author" maxlength="100" required value="${escapeHtml(current.author)}" placeholder="Author name"></label>
         <label class="field-label">Subject<input name="subject" maxlength="60" required value="${escapeHtml(current.subject)}" placeholder="e.g. Calculus"></label>
-        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(current.college || state.identity.college)}" placeholder="Your college"></label>
+        <label class="field-label">College<input name="college" maxlength="80" required value="${escapeHtml(current.college || state.identity.college)}" placeholder="Your college" readonly></label>
         <label class="field-label">Department<select name="department" required><option value="">Choose department</option>${DEPARTMENTS.map((item) => `<option ${current.department === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
         <label class="field-label">Study year<select name="semester" required><option value="">Choose study year</option>${STUDY_YEARS.map((item) => `<option ${yearFromSemester(current.semester) === item ? "selected" : ""} value="${item}">${item}</option>`).join("")}</select></label>
         <label class="field-label">Condition<select name="condition" required>${["New", "Good", "Fair"].map((item) => `<option ${current.condition === item ? "selected" : ""}>${item}</option>`).join("")}</select></label>
         <label class="field-label">How would you share it?<select name="mode" id="listingMode" required>${["Free", "Lend", "Low-cost"].map((item) => `<option ${current.mode === item ? "selected" : ""}>${item}</option>`).join("")}</select></label>
         <label class="field-label conditional-price ${current.mode === "Low-cost" ? "" : ""}" id="priceField" ${current.mode === "Low-cost" ? "" : "hidden"}>Price in rupees<input name="price" type="number" min="1" max="100000" step="1" value="${escapeHtml(current.price)}" placeholder="e.g. 150"><span class="field-help">Keep it student-friendly.</span></label>
-        <label class="field-label">Your name<input name="donorName" maxlength="60" required value="${escapeHtml(current.donorName)}" placeholder="Name students will see"></label>
+        <label class="field-label">Your name<input name="donorName" maxlength="60" required value="${escapeHtml(current.donorName)}" placeholder="Name students will see" readonly></label>
         <label class="field-label">Your contact<input name="donorContact" maxlength="120" required value="${escapeHtml(current.donorContact)}" placeholder="Email or phone"></label>
         <label class="field-label wide">Optional note<textarea name="note" maxlength="240" placeholder="Edition, highlights, or a good pickup time…">${escapeHtml(current.note)}</textarea></label>
       </div>
@@ -1117,6 +1117,7 @@ function handleBookSubmit(form) {
   const data = new FormData(form);
   const mode = data.get("mode");
   const price = mode === "Low-cost" ? Number(data.get("price")) : "";
+  const previousBooks = state.books;
   const error = document.getElementById("bookFormError");
   if (state.identity.role !== "senior") {
     error.textContent = "Select 3rd year or final year to sell or exchange a book.";
@@ -1162,9 +1163,12 @@ function handleBookSubmit(form) {
   };
 
   if (existing) state.books = state.books.map((item) => item.id === existing.id ? book : item);
-  else state.books.unshift(book);
+  else state.books = [book, ...state.books];
 
-  if (!saveBooks()) return;
+  if (!saveBooks()) {
+    state.books = previousBooks;
+    return;
+  }
   state.editingId = null;
   state.view = "listings";
   showToast(existing ? "Your listing was updated." : "Your book is now on the campus shelf.");
@@ -1174,8 +1178,9 @@ function handleBookSubmit(form) {
 function handleWantedSubmit(form) {
   const data = new FormData(form);
   const title = String(data.get("title") || "").trim();
-  const requesterName = String(data.get("requesterName") || "").trim();
+  const requesterName = state.identity.name.trim();
   const contact = String(data.get("contact") || "").trim();
+  const previousWanted = state.wanted;
   const error = document.getElementById("wantedFormError");
   if (state.identity.role !== "junior") {
     error.textContent = "Select 1st or 2nd year to post a wanted book.";
@@ -1197,7 +1202,7 @@ function handleWantedSubmit(form) {
     return;
   }
 
-  state.wanted.unshift({
+  state.wanted = [{
     id: makeId(),
     title,
     author: String(data.get("author") || "").trim(),
@@ -1209,10 +1214,11 @@ function handleWantedSubmit(form) {
     contact,
     status: "Open",
     createdAt: new Date().toISOString(),
-  });
-  if (!saveWanted()) return;
-  state.identity.name = requesterName;
-  saveIdentity();
+  }, ...state.wanted];
+  if (!saveWanted()) {
+    state.wanted = previousWanted;
+    return;
+  }
   showToast("Your wanted book is now on the board.");
   render();
 }
@@ -1241,7 +1247,7 @@ function openRequestDialog(bookId) {
 
 function handleRequestSubmit(form) {
   const data = new FormData(form);
-  const name = String(data.get("name") || "").trim();
+  const name = state.identity.name.trim();
   const contact = String(data.get("contact") || "").trim();
   const book = state.books.find((item) => item.id === String(data.get("bookId")));
   const error = document.getElementById("requestError");
@@ -1249,22 +1255,25 @@ function handleRequestSubmit(form) {
   if (!contactLooksValid(contact)) { error.textContent = "Enter a valid email address or phone number."; return; }
   if (!book || book.status !== "Available") { error.textContent = "Sorry, this book is no longer available."; return; }
   if (normalized(book.donorName) === normalized(name)) { error.textContent = "You can’t request your own listing."; return; }
-  if (book.requests.some((request) => normalized(request.name) === normalized(name) && request.status !== "Declined")) {
+  const requests = Array.isArray(book.requests) ? book.requests : [];
+  if (requests.some((request) => normalized(request.name) === normalized(name) && request.status !== "Declined")) {
     error.textContent = "You already have an active request for this book.";
     return;
   }
 
-  book.requests.push({
+  const previousRequests = book.requests;
+  book.requests = [...requests, {
     id: makeId(),
     name,
     contact,
     message: String(data.get("message") || "").trim(),
     status: "Pending",
     createdAt: new Date().toISOString(),
-  });
-  state.identity.name = name;
-  saveIdentity();
-  if (!saveBooks()) return;
+  }];
+  if (!saveBooks()) {
+    book.requests = previousRequests;
+    return;
+  }
   requestDialog.close();
   state.view = "requests";
   showToast("Request sent. The senior will see it in Incoming orders.");
@@ -1284,12 +1293,18 @@ function handleAccept(bookId, requestId) {
   }
   const request = book.requests.find((item) => item.id === requestId && item.status === "Pending");
   if (!request) return;
+  const previousStatus = book.status;
+  const previousRequests = book.requests.map((item) => ({ ...item }));
   request.status = "Accepted";
   request.meetup = getMeetup();
   book.status = "Reserved";
   book.requests.filter((item) => item.id !== request.id && item.status === "Pending")
     .forEach((item) => { item.status = "Declined"; });
-  saveBooks();
+  if (!saveBooks()) {
+    book.status = previousStatus;
+    book.requests = previousRequests;
+    return;
+  }
   showToast("Request accepted. Both students can now see contact details.");
   render();
 }
@@ -1321,8 +1336,12 @@ function handleAction(event) {
   } else if (action === "delete") {
     const book = state.books.find((item) => item.id === bookId);
     if (book && window.confirm(`Delete “${book.title}” from your listings?`)) {
+      const previousBooks = state.books;
       state.books = state.books.filter((item) => item.id !== book.id);
-      saveBooks();
+      if (!saveBooks()) {
+        state.books = previousBooks;
+        return;
+      }
       showToast("Listing deleted.");
       render();
     }
@@ -1336,7 +1355,10 @@ function handleAction(event) {
     const request = book?.requests.find((item) => item.id === requestId && item.status === "Pending");
     if (request) {
       request.status = "Declined";
-      saveBooks();
+      if (!saveBooks()) {
+        request.status = "Pending";
+        return;
+      }
       showToast("Request declined.");
       render();
     }
@@ -1348,15 +1370,29 @@ function handleAction(event) {
     }
     if (book?.status === "Reserved" && book.requests.some((item) => item.status === "Accepted")) {
       const input = document.querySelector(`[data-meetup="${CSS.escape(bookId)}"]`);
-      if (input?.value.trim()) {
-        localStorage.setItem(MEETUP_KEY, input.value.trim());
-        const accepted = book.requests.find((item) => item.status === "Accepted");
-        accepted.meetup = input.value.trim();
-      }
+      const accepted = book.requests.find((item) => item.status === "Accepted");
+      const previousStatus = book.status;
+      const previousMeetup = accepted.meetup;
+      const meetup = input?.value.trim();
+      if (meetup) accepted.meetup = meetup;
       book.status = "Handed over";
-      if (!saveBooks()) return;
+      if (!saveBooks()) {
+        book.status = previousStatus;
+        accepted.meetup = previousMeetup;
+        return;
+      }
+      let meetupPreferenceSaved = true;
+      if (meetup) {
+        try {
+          localStorage.setItem(MEETUP_KEY, meetup);
+        } catch {
+          meetupPreferenceSaved = false;
+        }
+      }
       celebrateHandover();
-      showToast("Marked handed over. The book is no longer in Browse.");
+      showToast(meetupPreferenceSaved
+        ? "Marked handed over. The book is no longer in Browse."
+        : "Book handed over, but the meetup default could not be updated.", !meetupPreferenceSaved);
       render();
     }
   } else if (action === "wanted-found" || action === "wanted-delete") {
@@ -1371,11 +1407,18 @@ function handleAction(event) {
     if (action === "wanted-found") {
       if (post.status !== "Open") return;
       post.status = "Found";
-      if (!saveWanted()) return;
+      if (!saveWanted()) {
+        post.status = "Open";
+        return;
+      }
       showToast("Marked found. Thanks for using the wanted board.");
     } else {
+      const previousWanted = state.wanted;
       state.wanted = state.wanted.filter((item) => item.id !== post.id);
-      if (!saveWanted()) return;
+      if (!saveWanted()) {
+        state.wanted = previousWanted;
+        return;
+      }
       showToast("Wanted request removed.");
     }
     render();
@@ -1520,8 +1563,12 @@ function handleClick(event) {
       if (action === "admin-delete-book") {
         const book = state.books.find((item) => item.id === adminAction.dataset.bookId);
         if (book && window.confirm(`Delete “${book.title}” as an administrator?`)) {
+          const previousBooks = state.books;
           state.books = state.books.filter((item) => item.id !== book.id);
-          saveBooks();
+          if (!saveBooks()) {
+            state.books = previousBooks;
+            return;
+          }
           showToast("Listing deleted.");
           renderAdmin();
         }
@@ -1530,8 +1577,12 @@ function handleClick(event) {
       if (action === "admin-delete-wanted") {
         const post = state.wanted.find((item) => item.id === adminAction.dataset.wantedId);
         if (post && window.confirm(`Delete the wanted post “${post.title}”?`)) {
+          const previousWanted = state.wanted;
           state.wanted = state.wanted.filter((item) => item.id !== post.id);
-          saveWanted();
+          if (!saveWanted()) {
+            state.wanted = previousWanted;
+            return;
+          }
           showToast("Wanted post deleted.");
           renderAdmin();
         }
@@ -1539,10 +1590,21 @@ function handleClick(event) {
       }
       if (action === "admin-reset-demo") {
         if (!window.confirm("Reset all books and wanted posts to the original sample data?")) return;
+        const previousBooks = state.books;
+        const previousWanted = state.wanted;
         state.books = seedBooks();
         state.wanted = seedWantedPosts();
-        saveBooks();
-        saveWanted();
+        if (!saveBooks()) {
+          state.books = previousBooks;
+          state.wanted = previousWanted;
+          return;
+        }
+        if (!saveWanted()) {
+          state.books = previousBooks;
+          state.wanted = previousWanted;
+          saveBooks();
+          return;
+        }
         localStorage.setItem(PSGITECH_SEEDS_KEY, "complete");
         localStorage.setItem(MONISH_DEMO_KEY, "complete");
         showToast("Demo data restored.");
@@ -1582,6 +1644,9 @@ function handleWaterRipple(event) {
   if (!(event.target instanceof Element)) return;
   const target = event.target.closest("button:not(:disabled), a[href], [role='button']");
   if (!target || target.getAttribute("aria-disabled") === "true") return;
+  const rippleHostClass = getComputedStyle(target).position === "static"
+    ? "water-ripple-host"
+    : "water-ripple-host-positioned";
 
   const bounds = target.getBoundingClientRect();
   const x = event.clientX - bounds.left;
@@ -1596,11 +1661,11 @@ function handleWaterRipple(event) {
     Math.max(y, bounds.height - y),
   ) / 5));
 
-  target.classList.add("water-ripple-host");
+  target.classList.add(rippleHostClass);
   target.append(ripple);
   ripple.addEventListener("animationend", () => {
     ripple.remove();
-    if (!target.querySelector(".water-ripple")) target.classList.remove("water-ripple-host");
+    if (!target.querySelector(".water-ripple")) target.classList.remove(rippleHostClass);
   }, { once: true });
 }
 
