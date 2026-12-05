@@ -3,7 +3,7 @@ const STORAGE_KEY = "campus-shelf-books-v1";
 const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
 const WANTED_KEY = "campus-shelf-wanted-v1";
-const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v3";
+const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v4";
 const MONISH_DEMO_KEY = "campus-shelf-monish-samples-v3";
 const MONISH_DEMO_BOOK_IDS = new Set([
   "demo-moinsh-book-v1",
@@ -16,7 +16,7 @@ const STUDENT_ACCOUNTS_KEY = "campus-shelf-student-accounts-v1";
 const REQUEST_NOTIFICATIONS_KEY = "campus-shelf-request-notifications-v1";
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "nibilgovind1";
-const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
+const DEPARTMENTS = ["Engineering", "Computer Science", "AI & Data Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
 const STUDY_YEARS = ["1st Year", "2nd Year", "3rd Year", "Final Year"];
 const JUNIOR_DEMO_NAME_MIGRATIONS = new Map([
   ["Isha Nair", "Dharun"],
@@ -34,6 +34,12 @@ const STUDENT_DEMO_ACCOUNTS = [
 ];
 
 const syllabusSubjects = {
+  "AI & Data Science": [
+    ["Python & Data Analytics", "Python, NumPy, pandas, data cleaning, visualization"],
+    ["Statistics & Data Mining", "Probability, inference, data preparation, mining methods"],
+    ["Machine Learning", "Supervised learning, model evaluation, feature engineering"],
+    ["Deep Learning & AI Applications", "Neural networks, NLP, computer vision, capstone project"],
+  ],
   "Computer Science": [
     ["Programming Fundamentals", "C / Python, problem solving, data types"],
     ["Digital Logic & Data Structures", "Logic gates, arrays, stacks, queues"],
@@ -119,7 +125,13 @@ const sampleBooks = [
   { id: "psgitech-sample-power-electronics-v1", title: "Power Electronics", author: "P. S. Bimbhra", subject: "Power Electronics", department: "Electrical", semester: "Final Year · Semester 7", condition: "Fair", mode: "Low-cost", price: 230, note: "Older edition, but it covers the syllabus well.", donorName: "Mohan Das", donorContact: "mohan.d@psgitech.edu", college: "psgitech" },
   { id: "psgitech-sample-ic-engine-v1", title: "Internal Combustion Engines", author: "V. Ganesan", subject: "Thermal Engineering", department: "Engineering", semester: "Year 3 · Semester 6", condition: "Good", mode: "Free", price: "", note: "Used for one course and available to any mechanical student.", donorName: "Harini Prakash", donorContact: "harini.p@psgitech.edu", college: "psgitech" },
   { id: "psgitech-sample-manufacturing-v1", title: "Manufacturing Technology", author: "P. N. Rao", subject: "Manufacturing", department: "Engineering", semester: "Year 2 · Semester 4", condition: "Good", mode: "Lend", price: "", note: "Includes notes on machining processes and tools.", donorName: "Vishnu K.", donorContact: "vishnu.k@psgitech.edu", college: "psgitech" },
-  { id: "psgitech-sample-ai-v1", title: "Artificial Intelligence: A Modern Approach", author: "Stuart Russell & Peter Norvig", subject: "Artificial Intelligence", department: "Computer Science", semester: "Final Year · Semester 8", condition: "New", mode: "Low-cost", price: 450, note: "Unmarked copy bought for an elective and used briefly.", donorName: "Swetha Rajan", donorContact: "swetha.r@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-ai-v1", title: "Artificial Intelligence: A Modern Approach", author: "Stuart Russell & Peter Norvig", subject: "Artificial Intelligence", department: "AI & Data Science", semester: "Final Year · Semester 8", condition: "New", mode: "Low-cost", price: 450, note: "Unmarked copy bought for an elective and used briefly.", donorName: "Swetha Rajan", donorContact: "swetha.r@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-python-data-analysis-v1", title: "Python for Data Analysis", author: "Wes McKinney", subject: "Data Analytics", department: "AI & Data Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 280, note: "Useful pandas and data-cleaning examples; light notes in the margins.", donorName: "Sanjana R.", donorContact: "sanjana.r@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-practical-statistics-v1", title: "Practical Statistics for Data Scientists", author: "Peter Bruce, Andrew Bruce & Peter Gedeck", subject: "Statistics", department: "AI & Data Science", semester: "Year 2 · Semester 4", condition: "Good", mode: "Lend", price: "", note: "Available through the semester; includes examples for statistical inference.", donorName: "Karthik M.", donorContact: "karthik.m@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-data-mining-v1", title: "Data Mining: Concepts and Techniques", author: "Jiawei Han, Micheline Kamber & Jian Pei", subject: "Data Mining", department: "AI & Data Science", semester: "Year 3 · Semester 5", condition: "Fair", mode: "Low-cost", price: 240, note: "A few highlighted sections on clustering; all pages are intact.", donorName: "Nithya S.", donorContact: "nithya.s@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-hands-on-ml-v1", title: "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow", author: "Aurélien Géron", subject: "Machine Learning", department: "AI & Data Science", semester: "Year 3 · Semester 6", condition: "Good", mode: "Low-cost", price: 420, note: "Clean copy with a few bookmarks for model-training examples.", donorName: "Vignesh P.", donorContact: "vignesh.p@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-deep-learning-v1", title: "Deep Learning", author: "Ian Goodfellow, Yoshua Bengio & Aaron Courville", subject: "Deep Learning", department: "AI & Data Science", semester: "Final Year · Semester 7", condition: "Good", mode: "Lend", price: "", note: "Available for project reference; please return after the semester.", donorName: "Anu Thomas", donorContact: "anu.t@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-python-crash-course-v1", title: "Python Crash Course", author: "Eric Matthes", subject: "Python Programming", department: "AI & Data Science", semester: "Year 1 · Semester 2", condition: "New", mode: "Low-cost", price: 300, note: "Barely used, with clear beginner projects for Python practice.", donorName: "Rithika V.", donorContact: "rithika.v@psgitech.edu", college: "psgitech" },
   { id: "demo-moinsh-book-v1", title: "Discrete Mathematics", author: "Kenneth H. Rosen", subject: "Mathematics", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 200, note: "Clean copy, ready for the next student.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
   { id: "demo-monish-data-structures-v1", title: "Data Structures and Algorithms", author: "Michael T. Goodrich", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 4", condition: "Good", mode: "Low-cost", price: 250, note: "Complete copy with light highlighting in a few chapters.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
   { id: "demo-monish-database-systems-v1", title: "Database System Concepts", author: "Abraham Silberschatz", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 220, note: "Well-kept copy, available for pickup on campus.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
@@ -197,11 +209,17 @@ function loadStorage() {
       const missingBooks = seedBooks().filter(
         (book) => book.college === "psgitech" && !existingIds.has(book.id),
       );
-      let saved = true;
+      let changed = false;
+      const existingAiBook = state.books.find((book) => book.id === "psgitech-sample-ai-v1");
+      if (existingAiBook && existingAiBook.department !== "AI & Data Science") {
+        existingAiBook.department = "AI & Data Science";
+        changed = true;
+      }
       if (missingBooks.length) {
         state.books.push(...missingBooks);
-        saved = saveBooks();
+        changed = true;
       }
+      const saved = !changed || saveBooks();
       if (saved) localStorage.setItem(PSGITECH_SEEDS_KEY, "complete");
     }
   } catch {
