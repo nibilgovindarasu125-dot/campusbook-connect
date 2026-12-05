@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f6f9ff">
     <meta name="description" content="Pass your textbooks forward with your campus community.">
     <title>Campus Shelf — College Book Exchange</title>
-    <link rel="stylesheet" href="styles.css?v=36">
-    <script src="app.js?v=36" defer></script>
+    <link rel="stylesheet" href="styles.css?v=37">
+    <script src="app.js?v=37" defer></script>
   </head>
   <body>
     <div class="book-intro" id="bookIntro" aria-hidden="true">
@@ -91,16 +91,33 @@
           <div class="hero-sun" data-parallax="0.025"></div>
           <div class="hero-spark spark-one" data-parallax="0.04">✳</div>
           <div class="hero-spark spark-two" data-parallax="0.07">✦</div>
-          <div class="hero-book hero-book-back" data-parallax="0.09"><span>READ<br>GROW<br>REPEAT</span><i></i></div>
-          <div class="hero-book hero-book-front" data-parallax="0.05"><span>THE<br>NEXT<br>CHAPTER</span><i></i></div>
-          <div class="hero-note" data-parallax="0.11"><span>GOOD BOOKS</span><strong>keep going.</strong></div>
+          <div class="quote-book">
+            <div class="quote-book-spread">
+              <div class="quote-book-page quote-book-left">
+                <span class="quote-page-label">A NOTE TO SELF</span>
+                <p>Small steps<br>still move you<br>forward.</p>
+                <span class="quote-page-number">01</span>
+              </div>
+              <div class="quote-book-page quote-book-right">
+                <span class="quote-page-label">YOUR NEXT CHAPTER</span>
+                <p>Begins with<br>one page.</p>
+                <span class="quote-page-number">02</span>
+              </div>
+              <div class="quote-page-turn">
+                <div class="quote-page-face quote-page-front">
+                  <span class="quote-page-label">KEEP GOING</span>
+                  <p>Keep learning.<br>Keep becoming.</p>
+                  <span class="quote-page-number">03</span>
+                </div>
+                <div class="quote-page-face quote-page-back">
+                  <span class="quote-page-label">ONE DAY AT A TIME</span>
+                  <p>Progress is a<br>page you write daily.</p>
+                  <span class="quote-page-number">04</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
-
-      <section class="stats-grid" aria-label="Campus exchange stats">
-        <article class="stat-card"><span class="stat-icon mint" aria-hidden="true">↗</span><div><strong id="sharedCount">0</strong><span>Books passed on</span></div></article>
-        <article class="stat-card"><span class="stat-icon blue" aria-hidden="true">↗</span><div><strong id="requestCount">0</strong><span>Book requests</span></div></article>
-        <article class="stat-card"><span class="stat-icon gold" aria-hidden="true">₹</span><div><strong id="savedAmount">₹0</strong><span>Estimated saved</span></div></article>
       </section>
 
       <nav class="main-nav" id="mainNav" aria-label="Marketplace sections"></nav>

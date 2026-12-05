@@ -44,7 +44,7 @@ Use **Sign out** in the header to return to the sign-in page and switch roles.
 - Requests are saved in browser storage and appear immediately in the same browser or across tabs. This prototype does not sync data across devices.
 - Monish has *Discrete Mathematics*, *Data Structures and Algorithms*, and *Database System Concepts* listed at Greenfield College.
 
-The app seeds 18 sample listings and three wanted posts on first load. All demo books, wanted posts, requests, identity, and meetup suggestions are stored in that browser’s `localStorage`; they are not shared with other devices.
+The app seeds 32 sample listings and three wanted posts on first load, including listings for PSGiTech College. All demo books, wanted posts, requests, identity, and meetup suggestions are stored in that browser’s `localStorage`; they are not shared with other devices.
 
 ## Reset sample data
 
@@ -58,7 +58,7 @@ localStorage.removeItem("campus-shelf-meetup-v1");
 location.reload();
 ```
 
-Reloading seeds the current 18 sample books again.
+Reloading seeds the current 32 sample books again.
 
 ## Prototype notes
 

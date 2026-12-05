@@ -3,7 +3,7 @@ const STORAGE_KEY = "campus-shelf-books-v1";
 const IDENTITY_KEY = "campus-shelf-identity-v1";
 const MEETUP_KEY = "campus-shelf-meetup-v1";
 const WANTED_KEY = "campus-shelf-wanted-v1";
-const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v1";
+const PSGITECH_SEEDS_KEY = "campus-shelf-psgitech-samples-v3";
 const MONISH_DEMO_KEY = "campus-shelf-monish-samples-v3";
 const MONISH_DEMO_BOOK_IDS = new Set([
   "demo-moinsh-book-v1",
@@ -13,6 +13,7 @@ const MONISH_DEMO_BOOK_IDS = new Set([
 const ADMIN_SESSION_KEY = "campus-shelf-admin-session-v1";
 const STUDENT_SESSION_KEY = "campus-shelf-student-session-v1";
 const STUDENT_ACCOUNTS_KEY = "campus-shelf-student-accounts-v1";
+const REQUEST_NOTIFICATIONS_KEY = "campus-shelf-request-notifications-v1";
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "nibilgovind1";
 const DEPARTMENTS = ["Engineering", "Computer Science", "Science", "Commerce", "Life Sciences", "Electrical", "Humanities", "Arts & Design", "Other"];
@@ -105,6 +106,20 @@ const sampleBooks = [
   { id: "psgitech-sample-programming-c-v1", title: "Programming in C", author: "E. Balagurusamy", subject: "Computer Science", department: "Computer Science", semester: "Year 1 · Semester 1", condition: "Good", mode: "Low-cost", price: 180, note: "Well-kept copy with a few handwritten examples.", donorName: "Kavin Raj", donorContact: "kavin.raj@campus.edu", college: "psgitech" },
   { id: "psgitech-sample-engineering-math-v1", title: "Higher Engineering Mathematics", author: "B. S. Grewal", subject: "Mathematics", department: "Engineering", semester: "Year 1 · Semester 1", condition: "Good", mode: "Free", price: "", note: "Clean copy, available for the semester.", donorName: "Asha Raman", donorContact: "asha.raman@campus.edu", college: "psgitech" },
   { id: "psgitech-sample-basic-electrical-v1", title: "Basic Electrical Engineering", author: "D. P. Kothari", subject: "Electrical Engineering", department: "Electrical", semester: "Year 1 · Semester 2", condition: "Fair", mode: "Low-cost", price: 120, note: "Some highlighting; all chapters are intact.", donorName: "Sanjay Kumar", donorContact: "sanjay.kumar@campus.edu", college: "psgitech" },
+  { id: "psgitech-sample-digital-electronics-v1", title: "Digital Logic and Computer Design", author: "M. Morris Mano", subject: "Digital Electronics", department: "Electrical", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 260, note: "Clean copy with solved examples at the end of chapters.", donorName: "Priya Senthil", donorContact: "priya.senthil@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-thermodynamics-v1", title: "Engineering Thermodynamics", author: "P. K. Nag", subject: "Thermodynamics", department: "Engineering", semester: "Year 2 · Semester 4", condition: "Good", mode: "Lend", price: "", note: "Available for the semester. All pages and formula tables are intact.", donorName: "Rahul S.", donorContact: "rahul.s@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-dbms-v1", title: "Database Management Systems", author: "Raghu Ramakrishnan", subject: "Database Systems", department: "Computer Science", semester: "Year 3 · Semester 5", condition: "New", mode: "Low-cost", price: 340, note: "Used for one lab course and in excellent condition.", donorName: "Nivedha Kumar", donorContact: "nivedha.kumar@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-communication-v1", title: "Electronic Communication Systems", author: "George Kennedy", subject: "Communication Systems", department: "Electrical", semester: "Year 3 · Semester 6", condition: "Fair", mode: "Low-cost", price: 210, note: "Some underlining in the early chapters; diagrams are legible.", donorName: "Arvind M.", donorContact: "arvind.m@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-software-engineering-v1", title: "Software Engineering: A Practitioner’s Approach", author: "Roger S. Pressman", subject: "Software Engineering", department: "Computer Science", semester: "Year 3 · Semester 6", condition: "Good", mode: "Free", price: "", note: "A previous semester copy that can help with project planning.", donorName: "Keerthana R.", donorContact: "keerthana.r@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-machine-design-v1", title: "Design of Machine Elements", author: "V. B. Bhandari", subject: "Machine Design", department: "Engineering", semester: "Final Year · Semester 7", condition: "Good", mode: "Low-cost", price: 300, note: "Light pencil marks, complete with standard design tables.", donorName: "Suresh P.", donorContact: "suresh.p@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-data-communication-v1", title: "Data Communications and Networking", author: "Behrouz A. Forouzan", subject: "Computer Networks", department: "Computer Science", semester: "Year 3 · Semester 5", condition: "Good", mode: "Low-cost", price: 280, note: "Clean copy with a few highlighted networking diagrams.", donorName: "Lokesh Narayanan", donorContact: "lokesh.n@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-automata-v1", title: "Introduction to Automata Theory, Languages, and Computation", author: "John E. Hopcroft", subject: "Theory of Computation", department: "Computer Science", semester: "Year 3 · Semester 6", condition: "Fair", mode: "Lend", price: "", note: "Available for the semester; the worked problems are especially useful.", donorName: "Divya Shankar", donorContact: "divya.s@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-discrete-math-v1", title: "Discrete Mathematical Structures", author: "Tremblay and Manohar", subject: "Discrete Mathematics", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 190, note: "Only a few solved examples have pencil annotations.", donorName: "Ganesh V.", donorContact: "ganesh.v@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-control-systems-v1", title: "Control Systems Engineering", author: "I. J. Nagrath", subject: "Control Systems", department: "Electrical", semester: "Year 3 · Semester 5", condition: "Good", mode: "Low-cost", price: 260, note: "Complete copy with clear Bode plot practice exercises.", donorName: "Meera Anand", donorContact: "meera.a@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-power-electronics-v1", title: "Power Electronics", author: "P. S. Bimbhra", subject: "Power Electronics", department: "Electrical", semester: "Final Year · Semester 7", condition: "Fair", mode: "Low-cost", price: 230, note: "Older edition, but it covers the syllabus well.", donorName: "Mohan Das", donorContact: "mohan.d@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-ic-engine-v1", title: "Internal Combustion Engines", author: "V. Ganesan", subject: "Thermal Engineering", department: "Engineering", semester: "Year 3 · Semester 6", condition: "Good", mode: "Free", price: "", note: "Used for one course and available to any mechanical student.", donorName: "Harini Prakash", donorContact: "harini.p@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-manufacturing-v1", title: "Manufacturing Technology", author: "P. N. Rao", subject: "Manufacturing", department: "Engineering", semester: "Year 2 · Semester 4", condition: "Good", mode: "Lend", price: "", note: "Includes notes on machining processes and tools.", donorName: "Vishnu K.", donorContact: "vishnu.k@psgitech.edu", college: "psgitech" },
+  { id: "psgitech-sample-ai-v1", title: "Artificial Intelligence: A Modern Approach", author: "Stuart Russell & Peter Norvig", subject: "Artificial Intelligence", department: "Computer Science", semester: "Final Year · Semester 8", condition: "New", mode: "Low-cost", price: 450, note: "Unmarked copy bought for an elective and used briefly.", donorName: "Swetha Rajan", donorContact: "swetha.r@psgitech.edu", college: "psgitech" },
   { id: "demo-moinsh-book-v1", title: "Discrete Mathematics", author: "Kenneth H. Rosen", subject: "Mathematics", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 200, note: "Clean copy, ready for the next student.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
   { id: "demo-monish-data-structures-v1", title: "Data Structures and Algorithms", author: "Michael T. Goodrich", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 4", condition: "Good", mode: "Low-cost", price: 250, note: "Complete copy with light highlighting in a few chapters.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
   { id: "demo-monish-database-systems-v1", title: "Database System Concepts", author: "Abraham Silberschatz", subject: "Computer Science", department: "Computer Science", semester: "Year 2 · Semester 3", condition: "Good", mode: "Low-cost", price: 220, note: "Well-kept copy, available for pickup on campus.", donorName: "Monish", donorContact: "monish@campus.edu", college: "Greenfield College" },
@@ -334,6 +349,34 @@ function estimatedSavings() {
   }, 0);
 }
 
+function readRequestNotifications() {
+  try {
+    return JSON.parse(localStorage.getItem(REQUEST_NOTIFICATIONS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveRequestNotification(requestId, status) {
+  const notifications = readRequestNotifications();
+  notifications[requestId] = status;
+  try {
+    localStorage.setItem(REQUEST_NOTIFICATIONS_KEY, JSON.stringify(notifications));
+  } catch {
+    // The app remains usable when browser storage is unavailable.
+  }
+}
+
+function clearRequestNotification(requestId) {
+  const notifications = readRequestNotifications();
+  delete notifications[requestId];
+  try {
+    localStorage.setItem(REQUEST_NOTIFICATIONS_KEY, JSON.stringify(notifications));
+  } catch {
+    // The app remains usable when browser storage is unavailable.
+  }
+}
+
 function renderStats() {
   animateStat(document.getElementById("sharedCount"), state.books.filter((book) => book.status === "Handed over").length);
   animateStat(document.getElementById("requestCount"), state.books.reduce((total, book) => total + (book.requests || []).length, 0));
@@ -429,9 +472,16 @@ function visibleViews() {
 }
 
 function renderNav() {
-  nav.innerHTML = visibleViews().map(([key, label]) => `
-    <button class="nav-tab ${state.view === key ? "active" : ""}" type="button" data-view="${key}" aria-current="${state.view === key ? "page" : "false"}">${label}</button>
-  `).join("");
+  const notifications = readRequestNotifications();
+  nav.innerHTML = visibleViews().map(([key, label]) => {
+    const showDot = key === "incoming"
+      ? getOwnedBooks().some((book) => (book.requests || []).some((request) => request.status === "Pending" && notifications[request.id] === "Pending"))
+      : key === "requests"
+        ? getMyRequests().some((request) => notifications[request.id])
+        : false;
+    return `
+    <button class="nav-tab ${state.view === key ? "active" : ""}" type="button" data-view="${key}" aria-current="${state.view === key ? "page" : "false"}">${label}${showDot ? '<span class="nav-notification-dot" aria-label="New update"></span>' : ""}</button>
+  `}).join("");
   document.getElementById("activeStudentInfo").textContent = `${state.identity.name} · ${state.identity.role === "senior" ? "Senior" : "Junior"}`;
 }
 
@@ -439,7 +489,6 @@ function render() {
   const availableViews = visibleViews().map(([key]) => key);
   if (!availableViews.includes(state.view)) state.view = "browse";
   renderNav();
-  renderStats();
   if (state.identity.role === "senior" && state.view === "incoming") renderIncomingOrders();
   else if (state.view === "browse") renderBrowse();
   else if (state.view === "syllabus") renderSyllabus();
@@ -459,6 +508,9 @@ function renderIncomingOrders() {
   const incoming = getOwnedBooks().flatMap((book) => (book.requests || [])
     .filter((request) => ["Pending", "Accepted"].includes(request.status))
     .map((request) => ({ book, request })));
+  incoming.filter(({ request }) => request.status === "Pending")
+    .forEach(({ request }) => clearRequestNotification(request.id));
+  renderNav();
   appView.innerHTML = `
     <div class="role-page-heading">
       <div>
@@ -622,7 +674,11 @@ function yearFromSemester(semester) {
 function filteredBooks() {
   const query = normalized(state.filters.query);
   return state.books.filter((book) => book.status === "Available")
-    .filter((book) => !query || normalized(`${book.title} ${book.author}`).includes(query))
+    .filter((book) => {
+      if (!query) return true;
+      const titleAcronym = normalized(book.title).split(/\s+/).map((word) => word[0]).join("");
+      return normalized(`${book.title} ${book.author}`).includes(query) || titleAcronym.includes(query);
+    })
     .filter((book) => {
       const college = state.filters.college ?? "";
       return !college || (book.college || "Greenfield College") === college;
@@ -844,6 +900,8 @@ function emptyState(title, message, action, label) {
 
 function renderRequests() {
   const requests = getMyRequests();
+  requests.forEach((request) => clearRequestNotification(request.id));
+  renderNav();
   appView.innerHTML = `
     <div class="section-heading"><div><h2>My requests</h2><p>Keep an eye on the books you’ve asked for.</p></div></div>
     ${requests.length ? `<div class="request-panel">${requests.map((item) => requestRow(item)).join("")}</div>` : emptyState("No requests yet", "Browse available books and request one that fits your next semester.", "browse", "Browse books")}
@@ -1262,18 +1320,20 @@ function handleRequestSubmit(form) {
   }
 
   const previousRequests = book.requests;
-  book.requests = [...requests, {
+  const newRequest = {
     id: makeId(),
     name,
     contact,
     message: String(data.get("message") || "").trim(),
     status: "Pending",
     createdAt: new Date().toISOString(),
-  }];
+  };
+  book.requests = [...requests, newRequest];
   if (!saveBooks()) {
     book.requests = previousRequests;
     return;
   }
+  saveRequestNotification(newRequest.id, "Pending");
   requestDialog.close();
   state.view = "requests";
   showToast("Request sent. The senior will see it in Incoming orders.");
@@ -1299,12 +1359,16 @@ function handleAccept(bookId, requestId) {
   request.meetup = getMeetup();
   book.status = "Reserved";
   book.requests.filter((item) => item.id !== request.id && item.status === "Pending")
-    .forEach((item) => { item.status = "Declined"; });
+    .forEach((item) => {
+      item.status = "Declined";
+      saveRequestNotification(item.id, "Declined");
+    });
   if (!saveBooks()) {
     book.status = previousStatus;
     book.requests = previousRequests;
     return;
   }
+  saveRequestNotification(request.id, "Accepted");
   showToast("Request accepted. Both students can now see contact details.");
   render();
 }
@@ -1359,6 +1423,7 @@ function handleAction(event) {
         request.status = "Pending";
         return;
       }
+      saveRequestNotification(request.id, "Declined");
       showToast("Request declined.");
       render();
     }
@@ -1390,6 +1455,7 @@ function handleAction(event) {
         }
       }
       celebrateHandover();
+      saveRequestNotification(accepted.id, "Handed over");
       showToast(meetupPreferenceSaved
         ? "Marked handed over. The book is no longer in Browse."
         : "Book handed over, but the meetup default could not be updated.", !meetupPreferenceSaved);
